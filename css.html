@@ -1189,7 +1189,12 @@ tasks: {
     check: function (c) { return /linear-gradient/.test(c.cs(c.q('div'), 'backgroundImage')) || 'الخلفية لسه مش متدرّجة. استخدم background: linear-gradient(لون, لون);'; } },
   l7: { q: 'ابني الصندوق: اديله <code>padding: 20px</code> (جوه)، و <code>margin: 10px</code> (برّه)، و <code>border: 2px solid black</code> (إطار).',
     start: '<style>\n  .box {\n    background: lightblue;\n    \n  }\n</style>\n\n<div class="box">صندوق</div>', hint: '3 سطور: padding و margin و border.', sol: '<style>\n  .box {\n    background: lightblue;\n    padding: 20px;\n    margin: 10px;\n    border: 2px solid black;\n  }\n</style>\n\n<div class="box">صندوق</div>',
-    check: function (c) { var b = c.q('.box'); if (c.cs(b, 'paddingTop') !== '20px') return 'الـ padding لسه مش 20px.'; if (c.cs(b, 'marginTop') !== '10px') return 'الـ margin لسه مش 10px.'; if (c.cs(b, 'borderTopWidth') !== '2px' || c.cs(b, 'borderTopStyle') !== 'solid') return 'الإطار لسه مش 2px solid.'; return true; } },
+    check: function (c) {
+      /* المتصفح بيقرّب سُمك الإطار لبكسلات الشاشة: لو الويندوز أو الزوم على 125% الـ 2px بتتقري 1.6px، فبنقارن بسماحية */
+      function px(p, want) { return Math.abs(parseFloat(c.cs(b, p)) - want) < 0.75; }
+      var b = c.q('.box'); if (!b) return 'فين الـ div اللي عليه class="box"؟';
+      if (!px('paddingTop', 20)) return 'الـ padding لسه مش 20px.'; if (!px('marginTop', 10)) return 'الـ margin لسه مش 10px.';
+      if (!px('borderTopWidth', 2) || c.cs(b, 'borderTopStyle') !== 'solid') return 'الإطار لسه مش 2px solid.'; return true; } },
   l8: { q: 'حوّل المربع لـ <b>دايرة</b> بـ <code>border-radius: 50%</code>، وحط له <b>ظل</b> بـ <code>box-shadow</code>.',
     start: '<style>\n  .ball {\n    width: 100px;\n    height: 100px;\n    background: tomato;\n    \n  }\n</style>\n\n<div class="ball"></div>', hint: 'border-radius: 50%; و box-shadow: 5px 5px 10px gray;',
     sol: '<style>\n  .ball {\n    width: 100px;\n    height: 100px;\n    background: tomato;\n    border-radius: 50%;\n    box-shadow: 5px 5px 10px gray;\n  }\n</style>\n\n<div class="ball"></div>',
