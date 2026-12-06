@@ -1,7 +1,7 @@
 /* =========================================================
    نظام القفل والتاسكات: كل درس مقفول لحد ما تحل تاسك الدرس اللي قبله
    كل صفحة بتعرّف window.LESSON_TASKS = { page, mode, tasks }
-   mode: "dom" (HTML/CSS) | "js" | "py"
+   mode: "dom" (HTML/CSS) | "js" | "py" | "cpp"
    ========================================================= */
 (function () {
   var CFG = window.LESSON_TASKS;
@@ -143,14 +143,30 @@
     });
   }
 
-  /* ---------- ترتيب الكورس: HTML ← CSS ← JS ← Python ---------- */
+  // C++: بيتبعت لـ g++ حقيقي على Compiler Explorer (window.cppCapture في cpp.html)
+  function cppCtx(t, code, stdin) {
+    if (!window.cppCapture) return Promise.resolve({ offline: true, code: code, has: function (re) { return re.test(code); } });
+    return window.cppCapture(code, stdin != null ? stdin : (t.stdin || '')).then(function (r) {
+      return {
+        code: code, out: r.out || '', lines: lines(r.out), err: r.err, why: r.why, offline: !!r.offline,
+        has: function (re) { return re.test(code); },
+        run: function (c2, s2) { return cppCtx(t, c2, s2 != null ? s2 : t.stdin); }
+      };
+    });
+  }
+
+  /* ---------- ترتيب الكورس: HTML ← CSS ← JS ← Python ← C++ ---------- */
   var ORDER = [
     { k: 'html', u: 'index.html', n: 'HTML' }, { k: 'css', u: 'css.html', n: 'CSS' },
-    { k: 'js', u: 'js.html', n: 'JavaScript' }, { k: 'python', u: 'python.html', n: 'Python' }
+    { k: 'js', u: 'js.html', n: 'JavaScript' }, { k: 'python', u: 'python.html', n: 'Python' },
+    { k: 'cpp', u: 'cpp.html', n: 'C++' }
   ];
   function passed(k) { try { return localStorage.getItem('mero-passed-' + k) === '1'; } catch (e) { return false; } }
   function pageIdx(k) { for (var i = 0; i < ORDER.length; i++) if (ORDER[i].k === k) return i; return -1; }
-  function pageLocked(i) { return i > 0 && !passed(ORDER[i - 1].k); }
+  // فتح بالكود السري (من 404.html): mero-unlock-all = كل اللغات، mero-unlock-<لغة> = لغة واحدة
+  function unlocked(k) { try { return localStorage.getItem('mero-unlock-all') === '1' || localStorage.getItem('mero-unlock-' + k) === '1'; } catch (e) { return false; } }
+  function pageLocked(i) { return i > 0 && !passed(ORDER[i - 1].k) && !unlocked(ORDER[i].k); }
+  var FREE = unlocked(CFG.page);
   var ME = pageIdx(CFG.page), PREV = ORDER[ME - 1], NEXT = ORDER[ME + 1];
 
   // لو الصفحة دي مقفولة: نغطيها برسالة
@@ -226,7 +242,7 @@
     });
     ta.addEventListener('keydown', function (e) {
       if (e.key === 'Tab') {
-        e.preventDefault(); var sp = MODE === 'py' ? '    ' : '  ', a = ta.selectionStart;
+        e.preventDefault(); var sp = MODE === 'py' || MODE === 'cpp' ? '    ' : '  ', a = ta.selectionStart;
         ta.value = ta.value.slice(0, a) + sp + ta.value.slice(ta.selectionEnd); ta.selectionStart = ta.selectionEnd = a + sp.length;
         state.code[sec.id] = ta.value; save(); live();
       }
@@ -243,16 +259,17 @@
       var code = ta.value, p;
       if (MODE === 'dom') p = Promise.resolve(domCtx(prevHost, code));
       else if (MODE === 'js') p = jsCtx(t, code);
+      else if (MODE === 'cpp') p = t.noRun ? Promise.resolve({ code: code, has: function (re) { return re.test(code); } }) : cppCtx(t, code);
       else p = t.noRun ? Promise.resolve({ code: code, has: function (re) { return re.test(code); } }) : pyCtx(t, code);
       p.then(function (c) {
         showOut(c);
         if (c.offline && !t.noRun) return '__offline';
-        if (c.err && !t.allowErr) return 'الكود فيه غلطة وموقف: «' + c.err + '». صلّحها الأول.';
+        if (c.err && !t.allowErr) return 'الكود فيه غلطة وموقف: «' + esc(c.err) + '». صلّحها الأول.' + (c.why ? '<br><span class="hint">💡 ' + esc(c.why) + '</span>' : '');
         if (!code.trim()) return 'إنت لسه مكتبتش حاجة! 😅';
         try { return t.check(c); } catch (e) { return false; }
       }).then(function (r) {
         btn.disabled = false; btn.textContent = '✅ اتأكد من الحل';
-        if (r === '__offline') { msg.innerHTML = '<span class="no">📡 بايثون لسه محمّلتش (محتاجة نت). اتوصل بالنت واعمل Refresh، أو استنى لحد ما يظهر فوق «✅ بايثون جاهزة».</span>'; return; }
+        if (r === '__offline') { msg.innerHTML = '<span class="no">' + (MODE === 'cpp' ? '📡 معرفناش نوصل لسيرفر الـ compile (محتاج نت). اتأكد إنك متوصل بالنت ودوس «اتأكد» تاني.' : '📡 بايثون لسه محمّلتش (محتاجة نت). اتوصل بالنت واعمل Refresh، أو استنى لحد ما يظهر فوق «✅ بايثون جاهزة».') + '</span>'; return; }
         if (r === true) {
           state.solved[sec.id] = true; save();
           msg.innerHTML = '<span class="ok">🎉 برافو عليك! الحل صح. ' + (isLast ? '🏆 كده خلّصت كل الدروس!' : 'الدرس اللي بعده اتفتح ⬇️') + '</span>';
@@ -294,7 +311,7 @@
       wrap.innerHTML = head + '<div class="exam-box">' +
         (ok ? '<div class="exam-cert"><div style="font-size:3rem">🎓</div><div class="exam-big">إنت نجحت في امتحان ' + ORDER[ME].n + '!</div>' +
           '<p>أحسن نتيجة ليك: <b>' + best() + ' من ' + Q.length + '</b></p>' +
-          (NEXT ? '<p>صفحة <b>' + NEXT.n + '</b> اتفتحت ليك 🔓</p>' + nextBtn() : '<p>🏆 مبروك! كده إنت خلّصت الكورس كله: HTML و CSS و JavaScript و Python. إنت دلوقتي مبرمج مبتدئ بجد 👏</p>') + '</div><p style="text-align:center"><button class="btn exam-start" style="font-family:inherit;border:0;border-radius:10px;padding:7px 16px;background:#64748b;color:#fff;cursor:pointer">🔁 امتحن تاني للتمرين</button></p>'
+          (NEXT ? '<p>صفحة <b>' + NEXT.n + '</b> اتفتحت ليك 🔓</p>' + nextBtn() : '<p>🏆 مبروك! كده إنت خلّصت الكورس كله: HTML و CSS و JavaScript و Python و C++. إنت دلوقتي مبرمج مبتدئ بجد 👏</p>') + '</div><p style="text-align:center"><button class="btn exam-start" style="font-family:inherit;border:0;border-radius:10px;padding:7px 16px;background:#64748b;color:#fff;cursor:pointer">🔁 امتحن تاني للتمرين</button></p>'
           : '<p class="exam-big">📋 الامتحان: ' + Q.length + ' سؤال</p><ul><li>لازم تجاوب صح على <b>' + NEED + '</b> على الأقل عشان تنجح.</li><li>مش هنقولك صح ولا غلط غير في الآخر.</li><li>لو منجحتش، متقلقش: هنوريك غلطت في إيه، وتقدر تمتحن تاني على طول.</li>' +
           (NEXT ? '<li>لما تنجح، صفحة <b>' + NEXT.n + '</b> هتتفتح ليك 🔓</li>' : '<li>ده آخر امتحان في الكورس كله 🏁</li>') + '</ul>' +
           (best() ? '<p>أحسن نتيجة ليك لحد دلوقتي: <b>' + best() + ' من ' + Q.length + '</b></p>' : '') +
@@ -361,8 +378,8 @@
     var open = true, firstLocked = true, done = 0, total = 0;
     secs.forEach(function (sec) {
       var t = TASKS[sec.id];
-      sec.classList.toggle('locked', !open);
-      sec.classList.toggle('far', !open && !firstLocked);
+      sec.classList.toggle('locked', !open && !FREE);
+      sec.classList.toggle('far', !open && !firstLocked && !FREE);
       if (!open) firstLocked = false;
       if (t) {
         total++;
@@ -385,7 +402,7 @@
         a.classList.toggle('lk', !!lk);
         a.textContent = (lk ? '🔒 ' : (TASKS[id] && state.solved[id] ? '✅ ' : '')) + a.dataset.t;
       });
-      prog.innerHTML = '🏅 خلّصت ' + done + ' من ' + total + ' تاسك<div class="pb"><i style="width:' + (total ? done / total * 100 : 0) + '%"></i></div><button>🔄 ابدأ من الأول</button>';
+      prog.innerHTML = (FREE ? '🔓 كل الدروس مفتوحة<br>' : '') + '🏅 خلّصت ' + done + ' من ' + total + ' تاسك<div class="pb"><i style="width:' + (total ? done / total * 100 : 0) + '%"></i></div><button>🔄 ابدأ من الأول</button>';
       prog.querySelector('button').onclick = function () {
         if (!confirm('متأكد؟ كل التاسكات اللي حليتها هتتمسح وهتبدأ من أول درس.')) return;
         state = { solved: {}, code: {} }; save(); location.reload();
@@ -394,4 +411,5 @@
     setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 50);
   }
   refresh();
+  try { var um = sessionStorage.getItem('mero-unlock-msg'); if (um) { sessionStorage.removeItem('mero-unlock-msg'); toast(um); } } catch (e) {}
 })();

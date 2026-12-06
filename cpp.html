@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تعلّم C++ من الصفر - بالألعاب</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#ffffff; --ink:#1f2937; --muted:#6b7280;
+    --brand:#7c3aed; --brand2:#0891b2; --line:#e5e7eb; --soft:#f5f3ff;
+    --code-bg:#1e1e2e; --code-ink:#e5e7eb;
+    --tip:#ecfdf5; --tip-line:#10b981; --warn:#fef2f2; --warn-line:#ef4444;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:"Cairo",Tahoma,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.9;font-size:17px}
+  header.hero{background:linear-gradient(135deg,#4c1d95,#7c3aed 55%,#0891b2);color:#fff;padding:40px 20px 56px;text-align:center}
+  header.hero h1{margin:0 0 8px;font-size:2.4rem;font-weight:800}
+  header.hero p{margin:0 auto;max-width:780px;font-size:1.15rem;opacity:.97}
+  .pages{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+  .pages a{color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.55);border-radius:999px;padding:2px 14px;font-size:.95rem}
+  .pages a.on{background:#fff;color:var(--brand);font-weight:800}
+  .layout{display:grid;grid-template-columns:270px 1fr;gap:24px;max-width:1250px;margin:-30px auto 40px;padding:0 16px}
+  nav.toc{position:sticky;top:12px;align-self:start;background:var(--card);border-radius:16px;padding:16px;box-shadow:0 4px 18px rgba(0,0,0,.06);max-height:calc(100vh - 24px);overflow:auto}
+  nav.toc h3{margin:0 0 8px;font-size:1.05rem;color:var(--brand)}
+  nav.toc a{display:block;padding:5px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:.93rem}
+  nav.toc a:hover,nav.toc a.active{background:var(--soft);color:var(--brand)}
+  main{min-width:0}
+  section.lesson{background:var(--card);border-radius:18px;padding:26px 28px;margin-bottom:22px;box-shadow:0 4px 18px rgba(0,0,0,.05)}
+  section.lesson h2{margin:0 0 12px;font-size:1.6rem;display:flex;align-items:center;gap:12px}
+  .num{background:var(--brand);color:#fff;border-radius:12px;min-width:42px;height:42px;display:inline-flex;align-items:center;justify-content:center;font-size:1.1rem}
+  h3.sub{color:var(--brand);margin:22px 0 6px;font-size:1.2rem}
+  code.in{background:var(--soft);color:#5b21b6;padding:1px 7px;border-radius:6px;font-family:Consolas,"Courier New",monospace;direction:ltr;unicode-bidi:embed;font-size:.92em}
+  .tip,.warn,.idea{border-right:5px solid var(--tip-line);background:var(--tip);padding:12px 16px;border-radius:10px;margin:14px 0}
+  .warn{border-color:var(--warn-line);background:var(--warn)}
+  .idea{border-color:var(--brand2);background:#ecfeff}
+  .tip b:first-child,.warn b:first-child,.idea b:first-child{display:block}
+  table.ref{width:100%;border-collapse:collapse;margin:10px 0;font-size:.95rem}
+  table.ref th,table.ref td{border:1px solid var(--line);padding:8px 10px;text-align:right;vertical-align:top}
+  table.ref th{background:var(--soft);color:var(--brand)}
+  table.ref td:first-child{direction:ltr;text-align:left;font-family:Consolas,monospace;color:#a16207;white-space:nowrap}
+  .example{margin:16px 0;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .ex-bar{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;font-weight:700;font-size:.95rem;gap:8px;flex-wrap:wrap}
+  .ex-bar.code{background:#2a2a3d;color:#c4b5fd}
+  .ex-bar.con{background:#0b1020;color:#93c5fd;border-top:1px solid #1f2937}
+  .ex-bar.in{background:#1e293b;color:#fcd34d;border-top:1px solid #334155;font-size:.88rem}
+  .ex-bar button{font-family:inherit;font-size:.85rem;border:0;border-radius:8px;padding:4px 12px;cursor:pointer;background:var(--brand);color:#fff;margin-inline-start:6px}
+  .ex-bar button.ghost{background:#3f3f5a}
+  .ex-bar button.run{background:#16a34a}
+  pre.code{margin:0;background:var(--code-bg);color:var(--code-ink);padding:16px;direction:ltr;text-align:left;overflow:auto;font-family:Consolas,"Courier New",monospace;font-size:15px;line-height:1.7;white-space:pre}
+  textarea.code{display:none;width:100%;min-height:160px;margin:0;border:0;background:#111827;color:#fde68a;padding:16px;direction:ltr;text-align:left;font-family:Consolas,monospace;font-size:15px;line-height:1.7;resize:vertical;outline:none;tab-size:4}
+  textarea.stdin{display:block;width:100%;min-height:44px;margin:0;border:0;background:#0f172a;color:#fde68a;padding:8px 14px;direction:ltr;text-align:left;font-family:Consolas,monospace;font-size:15px;line-height:1.6;resize:vertical;outline:none}
+  .t{color:#f472b6}.a{color:#93c5fd}.v{color:#86efac}.c{color:#9ca3af;font-style:italic}.e{color:#fbbf24}.p{color:#c4b5fd}
+  .console{background:#0b1020;color:#e5e7eb;font-family:Consolas,monospace;direction:ltr;text-align:left;padding:10px 14px;min-height:46px;white-space:pre-wrap;font-size:15px;line-height:1.7}
+  .console .err{color:#fca5a5}
+  .console .why{direction:rtl;text-align:right;font-family:"Cairo",Tahoma,sans-serif;background:#3f1d1d;color:#fecaca;border-radius:8px;padding:6px 10px;margin:6px 0;white-space:normal}
+  .console .empty{color:#64748b;font-family:"Cairo",Tahoma;direction:rtl;text-align:right}
+  footer{text-align:center;color:var(--muted);padding:20px 10px 40px}
+  .anatomy{direction:ltr;text-align:left;font-family:Consolas,monospace;font-size:1.05rem;background:#0f172a;color:#fff;padding:14px 18px;border-radius:12px;margin:12px 0;line-height:2.3}
+  .anatomy span{padding:3px 8px;border-radius:6px}
+  .lbls{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;font-size:.95rem}
+  .lbls span{padding:2px 10px;border-radius:8px}
+  #topBtn{position:fixed;left:18px;bottom:18px;background:var(--brand);color:#fff;border:0;border-radius:50%;width:48px;height:48px;font-size:22px;cursor:pointer;box-shadow:0 6px 16px rgba(124,58,237,.4);z-index:50}
+  /* games */
+  .game{border:2px solid #c4b5fd;background:linear-gradient(180deg,#f5f3ff,#fff 60%);border-radius:18px;padding:16px 18px;margin:18px 0}
+  .game-h{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.2rem;color:var(--brand);margin-bottom:4px;flex-wrap:wrap}
+  .badge{background:var(--brand2);color:#fff;border-radius:999px;padding:0 12px;font-size:.8rem}
+  .btn{font-family:inherit;border:0;border-radius:10px;padding:7px 16px;cursor:pointer;background:var(--brand);color:#fff;font-size:.95rem}
+  .msg{margin-top:8px;font-weight:700;min-height:1.6em}
+  .ok{color:#059669}.no{color:#dc2626}
+  .codeview{direction:ltr;text-align:left;background:#0f172a;color:#e2e8f0;font-family:Consolas,monospace;padding:10px 14px;border-radius:10px;white-space:pre;overflow:auto;font-size:14.5px;line-height:1.8;margin:8px 0}
+  .big-val{direction:ltr;font-family:Consolas,monospace;font-size:2rem;text-align:center;background:#0f172a;color:#fde68a;border-radius:14px;padding:14px;margin:8px 0}
+  .choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+  .choices button{font-family:inherit;font-size:1rem;padding:10px;border-radius:12px;border:2px solid var(--line);background:#fff;cursor:pointer}
+  .choices button:hover{border-color:var(--brand)}
+  .choices button.right{background:#dcfce7;border-color:#16a34a}.choices button.wrong{background:#fee2e2;border-color:#dc2626}
+  .choices.mono button{font-family:Consolas,monospace;white-space:pre;direction:ltr;text-align:left}
+  /* quiz */
+  .quiz .q{font-weight:800;font-size:1.1rem;margin:6px 0 10px}
+  .quiz .opt{display:block;width:100%;text-align:right;margin:6px 0;padding:10px 14px;border:2px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;font-family:inherit;font-size:1rem}
+  .quiz .opt:hover{border-color:var(--brand)}
+  .quiz .opt.right{border-color:#10b981;background:#ecfdf5}.quiz .opt.wrong{border-color:#ef4444;background:#fef2f2}
+  .quiz code{direction:ltr;unicode-bidi:embed;font-family:Consolas,monospace;background:#f1f5f9;padding:0 5px;border-radius:5px}
+  .bar{height:10px;background:#e5e7eb;border-radius:9px;overflow:hidden;margin:6px 0}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),var(--brand2));transition:width .3s}
+  /* playground */
+  .pg-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+  .pg-tools button,.challenges .try{font-family:inherit;border:0;border-radius:10px;padding:7px 16px;cursor:pointer;background:var(--brand);color:#fff;font-size:.95rem}
+  .pg-tools button.gray{background:#64748b}.pg-tools button.green{background:#16a34a}
+  .pg-tools select{font-family:inherit;font-size:.95rem;padding:6px 10px;border-radius:10px;border:1px solid var(--line)}
+  .pg-wrap{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .pg-pane{border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+  #pgCode{width:100%;min-height:360px;flex:1;border:0;background:#111827;color:#fde68a;padding:14px;direction:ltr;text-align:left;font-family:Consolas,"Courier New",monospace;font-size:15px;line-height:1.7;resize:vertical;outline:none;tab-size:4}
+  #pgCon{flex:1;min-height:300px}
+  .challenges li{margin:8px 0}
+  .challenges .try{padding:2px 12px;font-size:.85rem;margin-inline-start:8px;background:var(--brand2)}
+  @media (max-width:900px){.pg-wrap{grid-template-columns:1fr}.layout{grid-template-columns:1fr}nav.toc{position:static;max-height:none}section.lesson{padding:20px 16px}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="pages">
+    <a href="index.html">🌐 HTML</a><a href="css.html">🎨 CSS</a><a href="js.html">⚡ JavaScript</a><a href="python.html">🐍 Python</a><a href="cpp.html" class="on">⚙️ C++</a>
+  </div>
+  <h1>⚙️ تعلّم C++ من الصفر... وإنت بتلعب!</h1>
+  <p>C++ هي لغة <b>السرعة والقوة</b>: بيتعمل بيها الألعاب الكبيرة 🎮 وبرامج زي المتصفحات وأنظمة التشغيل. هنا هتكتب <b>كود C++ حقيقي</b> ودوس ▶️ شغّل، والكود بيتعمله compile بـ <b>g++ حقيقي</b> ويطلعلك الناتج على طول.</p>
+</header>
+
+<div class="layout">
+<nav class="toc" id="toc"><h3>📚 الفهرس</h3></nav>
+<main>
+
+<!-- 1 -->
+<section class="lesson" id="l1" data-title="يعني إيه C++؟">
+  <h2><span class="num">1</span> يعني إيه C++؟ ⚙️</h2>
+  <p>إنت لحد دلوقتي اتعلمت بايثون، ودي لغة <b>سهلة</b> وبتعمل حاجات كتير لوحدها. C++ بقى لغة <b>أقرب للكمبيوتر</b>: لازم تقوله كل حاجة بالتفصيل، بس في المقابل هي <b>سريعة جدًا</b> 🚀.</p>
+  <p>تخيّل الفرق كده:</p>
+  <ul>
+    <li>🐍 <b>بايثون</b> = عربية أوتوماتيك: سهلة وبتريّحك.</li>
+    <li>⚙️ <b>C++</b> = عربية سباق مانيوال: محتاجة شوية تركيز، بس بتطير 🏎️.</li>
+  </ul>
+  <h3 class="sub">C++ بتستخدم في إيه؟</h3>
+  <ul>
+    <li>🎮 الألعاب الكبيرة (محركات زي Unreal Engine مكتوبة بيها).</li>
+    <li>🌐 المتصفحات زي Chrome.</li>
+    <li>🤖 الروبوتات والأجهزة الصغيرة (زي الأردوينو).</li>
+    <li>🏆 مسابقات البرمجة (ICPC وغيرها) لأنها سريعة جدًا.</li>
+  </ul>
+  <h3 class="sub">نفس الأمر في بايثون و C++</h3>
+  <table class="ref">
+    <tr><th>اللغة</th><th>عشان تطبع «أهلًا»</th></tr>
+    <tr><td>Python</td><td><code class="in">print("أهلًا")</code> سطر واحد</td></tr>
+    <tr><td>C++</td><td>محتاجة شوية سطور حوالين الأمر، هنفهمها كلها في الدرس 3 😉</td></tr>
+  </table>
+  <div class="example"><script type="text/plain">
+#include <iostream>
+using namespace std;
+
+int main() {
+    cout << "أهلًا يا عالم 👋" << endl;
+    cout << "أنا بتعلم C++" << endl;
+    return 0;
+}
+  </script></div>
+  <div class="tip"><b>💡 الكود ده حقيقي!</b>دوس <b>▶️ شغّل</b>: الكود بيتبعت لـ <b>g++</b> (الـ compiler الحقيقي) ويرجعلك الناتج في ثانية أو اتنين. ودوس <b>✏️ عدّل</b> وغيّر الكلام اللي بين التنصيص وشغّل تاني. (محتاج نت)</div>
+</section>
+
+<!-- 2 -->
+<section class="lesson" id="l2" data-title="تشغّلها على جهازك">
+  <h2><span class="num">2</span> إزاي تشغّل C++ على جهازك؟ 💻</h2>
+  <p>في بايثون كنت بتشغّل الملف على طول. في C++ فيه خطوة زيادة اسمها <b>compile</b> (ترجمة):</p>
+  <ol>
+    <li>✍️ تكتب الكود في ملف بينتهي بـ <code class="in">.cpp</code> زي <code class="in">hello.cpp</code>.</li>
+    <li>🔄 الـ <b>compiler</b> (اسمه g++) بيترجم الكود لبرنامج الكمبيوتر بيفهمه.</li>
+    <li>▶️ تشغّل البرنامج اللي طلع.</li>
+  </ol>
+  <h3 class="sub">التسطيب</h3>
+  <ul>
+    <li>أسهل حاجة: نزّل <b>Code::Blocks</b> (النسخة اللي فيها <b>mingw</b>)، وفيه زرار «Build and run» بيعمل كله.</li>
+    <li>أو استخدم <b>VS Code</b> + تسطّب <b>MinGW</b> (فيه g++).</li>
+  </ul>
+  <p>ومن الـ Terminal بتكتب أمرين:</p>
+  <pre class="code">g++ hello.cpp -o hello     # 1) ترجم الملف واعمل برنامج اسمه hello
+./hello                    # 2) شغّل البرنامج</pre>
+  <div class="tip"><b>💡 مش عايز تسطّب حاجة دلوقتي؟</b>ولا يهمك، الصفحة دي بتعمل compile وتشغّل لك الكود. كمّل وإنت مرتاح.</div>
+</section>
+
+<!-- 3 -->
+<section class="lesson" id="l3" data-title="هيكل البرنامج">
+  <h2><span class="num">3</span> هيكل أي برنامج C++ 🏗️</h2>
+  <p>أي برنامج C++ بيبدأ بنفس الهيكل ده. احفظه زي ما هو، وهتكتبه كل مرة:</p>
+  <div class="anatomy">
+    <span style="background:#6d28d9">#include &lt;iostream&gt;</span><br>
+    <span style="background:#0e7490">using namespace std;</span><br><br>
+    <span style="background:#b45309">int main() {</span><br>
+    &nbsp;&nbsp;&nbsp;&nbsp;<span style="background:#047857">cout &lt;&lt; "أهلًا";</span><br>
+    &nbsp;&nbsp;&nbsp;&nbsp;<span style="background:#334155">return 0;</span><br>
+    <span style="background:#b45309">}</span>
+  </div>
+  <table class="ref">
+    <tr><th>السطر</th><th>معناه بالمصري</th></tr>
+    <tr><td>#include &lt;iostream&gt;</td><td>📚 «هات مكتبة الإدخال والإخراج». من غيرها مش هتعرف تطبع ولا تقرا.</td></tr>
+    <tr><td>using namespace std;</td><td>🏷️ عشان تكتب <code class="in">cout</code> على طول بدل <code class="in">std::cout</code>.</td></tr>
+    <tr><td>int main() { ... }</td><td>🚪 «الباب الرئيسي». البرنامج بيبدأ يتنفّذ من هنا، وكل الأوامر بتتكتب جوه القوسين <code class="in">{ }</code>.</td></tr>
+    <tr><td>return 0;</td><td>✅ «البرنامج خلص من غير مشاكل».</td></tr>
+  </table>
+  <div class="warn"><b>⚠️ أهم قاعدتين في C++</b>1️⃣ كل أمر لازم يخلص بـ <b>فاصلة منقوطة</b> <code class="in">;</code> (زي النقطة في آخر الجملة).<br>2️⃣ الكابيتال والسمول بيفرقوا: <code class="in">Main</code> غير <code class="in">main</code>.</div>
+  <div class="example"><script type="text/plain">
+#include <iostream>
+using namespace std;
+
+// ده تعليق: الكمبيوتر بيتجاهله
+int main() {
+    cout << "البرنامج بدأ" << endl;
+    cout << "وده السطر التاني" << endl;
+    return 0;   // خلصنا
+}
+  </script></div>
+  <div class="tip"><b>💡 التعليقات</b>أي حاجة بعد <code class="in">//</code> ده تعليق (زي <code class="in">#</code> في بايثون). ولو عايز تعليق طويل كذا سطر: <code class="in">/* ... */</code>.</div>
+</section>
+
+<!-- 4 -->
+<section class="lesson" id="l4" data-title="cout: اطبع">
+  <h2><span class="num">4</span> cout: قول للكمبيوتر «اكتب» 🖨️</h2>
+  <div class="anatomy" style="text-align:center">
+    <span style="background:#6d28d9">cout</span> <span style="background:#334155">&lt;&lt;</span> <span style="background:#047857">"أهلًا"</span> <span style="background:#334155">&lt;&lt;</span> <span style="background:#b45309">endl</span><span style="background:#334155">;</span>
+  </div>
+  <div class="lbls">
+    <span style="background:#ede9fe">🖨️ cout = الشاشة</span>
+    <span style="background:#f1f5f9">&lt;&lt; = «ابعت ده للشاشة»</span>
+    <span style="background:#d1fae5">💬 الكلام بين تنصيص</span>
+    <span style="background:#fef3c7">↩️ endl = انزل سطر جديد</span>
+  </div>
+  <p>تخيّل <code class="in">&lt;&lt;</code> زي <b>سهم</b> بيزق الحاجة ناحية الشاشة. وتقدر تزق كذا حاجة ورا بعض في نفس السطر.</p>
+  <div class="example"><script type="text/plain">
+#include <iostream>
+using namespace std;
+
+int main() {
+    cout << "أنا كلام" << endl;        // كلام بين تنصيص
+    cout << 10 + 5 << endl;             // حسابات من غير تنصيص = 15
+    cout << "10 + 5" << endl;           // ده كلام، مش هيحسبه!
+    cout << "الاسم: " << "مروة" << endl; // كذا حاجة ورا بعض
+    cout << "سطر" << "\n";              // \n كمان بتنزل سطر
+    cout << "من غير endl ";
+    cout << "هيكمّل في نفس السطر" << endl;
+    return 0;
+}
+  </script></div>
+  <div class="warn"><b>⚠️ لاحظ</b>في C++ مفيش مسافة أوتوماتيك بين الحاجات زي فاصلة بايثون. لو عايز مسافة اكتبها جوه التنصيص: <code class="in">"الاسم: "</code>.</div>
+</section>
+
+<!-- 5 -->
+<section class="lesson" id="l5" data-title="المتغيرات والأنواع">
+  <h2><span class="num">5</span> المتغيرات: علب ليها <b>نوع</b> 📦</h2>
+  <p>زي بايثون، المتغير = <b>علبة عليها اسم</b>. بس في C++ لازم تقول <b>نوع العلبة</b> من الأول، والعلبة دي مش هتقبل غير النوع ده.</p>
+  <div class="anatomy" style="text-align:center">
+    <span style="background:#b45309">int</span> <span style="background:#6d28d9">age</span> <span style="background:#334155">=</span> <span style="background:#047857">25</span><span style="background:#334155">;</span>
+  </div>
+  <div class="lbls">
+    <span style="background:#fef3c7">📐 int = نوع العلبة (رقم صحيح)</span>
+    <span style="background:#ede9fe">🏷️ age = اسمها</span>
+    <span style="background:#d1fae5">🎁 25 = اللي جواها</span>
+  </div>
+  <table class="ref">
+    <tr><th>النوع</th><th>بيشيل إيه</th><th>مثال</th></tr>
+    <tr><td>int</td><td>رقم صحيح (من غير كسور)</td><td><code class="in">int age = 25;</code></td></tr>
+    <tr><td>double</td><td>رقم بكسور</td><td><code class="in">double price = 9.75;</code></td></tr>
+    <tr><td>char</td><td>حرف <b>واحد</b> بين علامتين <b>مفردين</b> ' '</td><td><code class="in">char grade = 'A';</code></td></tr>
+    <tr><td>string</td><td>كلام بين علامتين <b>مزدوجين</b> " "</td><td><code class="in">string name = "مروة";</code></td></tr>
+    <tr><td>bool</td><td>صح أو غلط بس</td><td><code class="in">bool ok = true;</code></td></tr>
+  </table>
+  <div class="example"><script type="text/plain">
+#include <iostream>
+#include <string>
+using namespace std;
+
+int main() {
+    string name = "مروة";
+    int age = 25;
+    double height = 1.65;
+    char grade = 'A';
+    bool isStudent = true;
+
+    cout << "اسمي " << name << " وعندي " << age << " سنة" << endl;
+    cout << "طولي " << height << " متر" << endl;
+    cout << "تقديري " << grade << endl;
+    cout << "طالبة؟ " << isStudent << endl;   // true بتطلع 1
+
+    age = 26;   // غيّرنا اللي جوه العلبة (من غير ما نكتب int تاني)
+    cout << "بعد سنة: " << age << endl;
+    return 0;
+}
+  </script></div>
+  <div class="tip"><b>💡 string محتاجة مكتبتها</b>لما تستخدم <code class="in">string</code> اكتب فوق <code class="in">#include &lt;string&gt;</code>. وبتشتغل غالبًا من غيرها، بس الأصح تكتبها.</div>
+  <div class="game" id="gType">
+    <div class="game-h">🎮 لعبة: اختار نوع العلبة <span class="badge" id="gtScore">0</span></div>
+    <p style="margin:0">القيمة دي تتحط في علبة نوعها إيه؟</p>
+    <div class="big-val" id="gtVal"></div>
+    <div class="choices mono" id="gtCh"></div>
+    <div class="msg" id="gtMsg"></div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="lesson" id="l6" data-title="الحسابات">
+  <h2><span class="num">6</span> الحسابات 🧮</h2>
+  <table class="ref">
+    <tr><th>العلامة</th><th>معناها</th><th>مثال</th></tr>
+    <tr><td>+  -  *</td><td>جمع وطرح وضرب</td><td><code class="in">3 * 4</code> = 12</td></tr>
+    <tr><td>/</td><td>قسمة (خلي بالك من الفخ تحت 👇)</td><td><code class="in">7 / 2</code> = 3 😮</td></tr>
+    <tr><td>%</td><td>باقي القسمة</td><td><code class="in">7 % 2</code> = 1</td></tr>
+    <tr><td>++  --</td><td>زوّد 1 / نقّص 1</td><td><code class="in">x++;</code></td></tr>
+    <tr><td>+=  -=</td><td>زوّد على اللي في العلبة</td><td><code class="in">x += 5;</code></td></tr>
+  </table>
+  <div class="warn"><b>⚠️ فخ القسمة الشهير</b>لو قسمت <b>رقمين صحاح</b> (int) على بعض، C++ بترمي الكسر خالص! <code class="in">7 / 2</code> = <b>3</b> مش 3.5. لو عايز الكسر خلّي رقم منهم على الأقل <code class="in">double</code>: <code class="in">7.0 / 2</code> = 3.5.</div>
+  <div class="example"><script type="text/plain">
+#include <iostream>
+using namespace std;
+
+int main() {
+    int a = 7, b = 2;
+    cout << "a + b = " << a + b << endl;
+    cout << "a * b = " << a * b << endl;
+    cout << "a / b = " << a / b << endl;      // 3 (رمى الكسر!)
+    cout << "a % b = " << a % b << endl;      // 1 الباقي
+    cout << "7.0 / 2 = " << 7.0 / 2 << endl;  // 3.5
+
+    int score = 10;
+    score++;        // بقت 11
+    score += 5;     // بقت 16
+    cout << "score = " << score << endl;
+    return 0;
+}
+  </script></div>
+  <div class="tip"><b>💡 القسمة والباقي مع بعض مفيدين جدًا</b>معاك 25 جنيه والكيكة بـ 7: <code class="in">25 / 7</code> = 3 كيكات، و <code class="in">25 % 7</code> = 4 جنيه فكة.</div>
+</section>
+
+<!-- 7 -->
+<section class="lesson" id="l7" data-title="cin: اسأل المستخدم">
+  <h2><span class="num">7</span> cin: خُد كلام من المستخدم ⌨️</h2>
+  <p><code class="in">cout</code> بتطلّع للشاشة بـ <code class="in">&lt;&lt;</code>. و <code class="in">cin</code> عكسها: بتاخد من الكيبورد بـ <code class="in">&gt;&gt;</code> وتحط في علبة.</p>
+  <div class="anatomy" style="text-align:center">
+    <span style="background:#6d28d9">cin</span> <span style="background:#334155">&gt;&gt;</span> <span style="background:#047857">age</span><span style="background:#334155">;</span>
+  </div>
+  <div class="lbls">
+    <span style="background:#ede9fe">⌨️ cin = الكيبورد</span>
+    <span style="background:#f1f5f9">&gt;&gt; = «حط اللي اتكتب في...»</span>
+    <span style="background:#d1fae5">📦 العلبة</span>
+  </div>
+  <p>والحلو إن العلبة لو نوعها <code class="in">int</code>، الرقم بيدخل رقم على طول. مش محتاج تحوّل زي <code class="in">int(input())</code> في بايثون 😎.</p>
+  <div class="example" data-stdin="مروة 25"><script type="text/plain">
+#include <iostream>
+#include <string>
+using namespace std;
+
+int main() {
+    string name;
+    int age;
+
+    cout << "اسمك إيه؟ ";
+    cin >> name;
+    cout << "عندك كام سنة؟ ";
+    cin >> age;
+
+    cout << endl << "أهلًا يا " << name << "!" << endl;
+    cout << "بعد 5 سنين هيبقى عندك " << age + 5 << " سنة" << endl;
+    return 0;
+}
+  </script></div>
+  <div class="tip"><b>💡 خانة «📥 المدخلات»</b>هنا في الصفحة، البرنامج مبيقفش يسألك. اكتب الإجابات <b>قبل</b> ما تدوس شغّل في خانة 📥 المدخلات (كل إجابة يفصلها مسافة أو سطر جديد)، وجرّب تغيّرها.</div>
+  <div class="warn"><b>⚠️ cin بتقف عند المسافة</b><code class="in">cin &gt;&gt; name</code> بتاخد <b>كلمة واحدة</b>. لو عايز سطر كامل فيه مسافات (زي «مروة أحمد») استخدم <code class="in">getline(cin, name);</code></div>
+</section>
+
+<!-- 8 -->
+<section class="lesson" id="l8" data-title="if: القرارات">
+  <h2><span class="num">8</span> if: لو كده اعمل كده 🚦</h2>
+  <p>زي بايثون بالظبط في الفكرة، بس الكتابة مختلفة: الشرط بين <b>قوسين</b> <code class="in">( )</code>، واللي هيتنفّذ بين <b>أقواس معكوفة</b> <code class="in">{ }</code> بدل النقطتين والمسافات.</p>
+  <div class="example" data-stdin="75"><script type="text/plain">
+#include <iostream>
+using namespace std;
+
+int main() {
+    int grade;
+    cin >> grade;
+    cout << "الدرجة: " << grade << endl;
+
+    if (grade >= 85) {
+        cout << "ممتاز 🏆" << endl;
+    } else if (grade >= 50) {
+        cout << "ناجح 👍" << endl;
+    } else {
+        cout << "محتاج تذاكر 📚" << endl;
+    }
+    return 0;
+}
+  </script></div>
+  <table class="ref">
+    <tr><th>العلامة</th><th>معناها</th></tr>
+    <tr><td>==</td><td>بيساوي (اتنين = مش واحدة!)</td></tr>
+    <tr><td>!=</td><td>مش بيساوي</td></tr>
+    <tr><td>&gt;  &lt;  &gt;=  &lt;=</td><td>أكبر، أصغر، أكبر أو يساوي، أصغر أو يساوي</td></tr>
+    <tr><td>&amp;&amp;</td><td>و (and): الاتنين لازم يبقوا صح</td></tr>
+    <tr><td>||</td><td>أو (or): واحد منهم صح يكفي</td></tr>
+    <tr><td>!</td><td>عكس (not)</td></tr>
+  </table>
+  <div class="example"><script type="text/plain">
+#include <iostream>
+using namespace std;
+
+int main() {
+    int age = 20;
+    bool hasTicket = true;
+
+    if (age >= 18 && hasTicket) {
+        cout << "اتفضل ادخل السينما 🎬" << endl;
+    }
+    if (age < 12 || age > 60) {
+        cout << "ليك خصم" << endl;
+    } else {
+        cout << "مفيش خصم" << endl;
+    }
+    return 0;
+}
+  </script></div>
+  <div class="warn"><b>⚠️ أشهر غلطة</b><code class="in">if (x = 5)</code> بواحدة <b>غلط</b>، دي بتحط 5 في x! المقارنة بـ <b>اتنين</b>: <code class="in">if (x == 5)</code>.</div>
+</section>
+
+<!-- 9 -->
+<section class="lesson" id="l9" data-title="اللوب: for">
+  <h2><span class="num">9</span> اللوب for: كرّر 🔁</h2>
+  <p>الـ <code class="in">for</code> في C++ فيها 3 حاجات بين القوسين، بينهم <code class="in">;</code>:</p>
+  <div class="anatomy" style="text-align:center">
+    for (<span style="background:#047857">int i = 0</span>; <span style="background:#b45309">i &lt; 5</span>; <span style="background:#6d28d9">i++</span>)
+  </div>
+  <div class="lbls">
+    <span style="background:#d1fae5">1️⃣ البداية: العداد i يبدأ من 0</span>
+    <span style="background:#fef3c7">2️⃣ الشرط: كمّل طول ما i أصغر من 5</span>
+    <span style="background:#ede9fe">3️⃣ بعد كل لفة: زوّد i واحد</span>
+  </div>
+  <p>يعني ده بالظبط زي <code class="in">for i in range(5)</code> في بايثون: هيلف 5 مرات (0، 1، 2، 3، 4).</p>
+  <div class="example"><script type="text/plain">
+#include <iostream>
+using namespace std;
+
+int main() {
+    for (int i = 0; i < 5; i++) {
+        cout << "لفة رقم " << i << endl;
+    }
+
+    cout << "--- جدول ضرب 3 ---" << endl;
+    for (int i = 1; i <= 10; i++) {
+        cout << "3 × " << i << " = " << 3 * i << endl;
+    }
+
+    cout << "--- بالعكس ---" << endl;
+    for (int i = 3; i >= 1; i--) {
+        cout << i << " ";
+    }
+    cout << endl;
+    return 0;
+}
+  </script></div>
+  <div class="tip"><b>💡 تقدر تقفز بأي رقم</b><code class="in">i += 2</code> بدل <code class="in">i++</code> هتخليه يقفز 2 كل مرة.</div>
+</section>
+
+<!-- 10 -->
+<section class="lesson" id="l10" data-title="اللوب: while">
+  <h2><span class="num">10</span> while: كرّر طول ما الشرط صح 🔄</h2>
+  <p>استخدم <code class="in">while</code> لما تبقى <b>مش عارف</b> هتلف كام مرة، بس عارف إمتى تقف.</p>
+  <div class="example"><script type="text/plain">
+#include <iostream>
+using namespace std;
+
+int main() {
+    int money = 100;
+    int days = 0;
+
+    while (money > 0) {
+        money -= 30;    // كل يوم بتصرف 30
+        days++;
+        cout << "يوم " << days << ": فاضل " << money << endl;
+    }
+    cout << "الفلوس خلصت بعد " << days << " أيام 😅" << endl;
+    return 0;
+}
+  </script></div>
+  <h3 class="sub">do-while: نفّذ مرة الأول وبعدين اسأل</h3>
+  <div class="example" data-stdin="5 -2 0"><script type="text/plain">
+#include <iostream>
+using namespace std;
+
+int main() {
+    int n;
+    do {
+        cout << "اكتب رقم (0 عشان تخرج): ";
+        cin >> n;
+        cout << n << endl;
+    } while (n != 0);
+    cout << "باي 👋" << endl;
+    return 0;
+}
+  </script></div>
+  <div class="warn"><b>⚠️ اللوب اللي مبيخلصش</b>لو نسيت تغيّر حاجة جوه اللوب، الشرط هيفضل صح للأبد والبرنامج يعلّق. اتأكد إن فيه حاجة بتتغير كل لفة.</div>
+</section>
+
+<!-- 11 -->
+<section class="lesson" id="l11" data-title="Array: الصف">
+  <h2><span class="num">11</span> Array: صف علب جنب بعض 🚃</h2>
+  <p>الـ array = كذا علبة <b>من نفس النوع</b> جنب بعض، تحت اسم واحد. وكل علبة ليها <b>رقم</b> بيبدأ من <b>0</b>.</p>
+  <div class="example"><script type="text/plain">
+#include <iostream>
+using namespace std;
+
+int main() {
+    int grades[5] = {80, 95, 70, 60, 88};
+
+    cout << "أول درجة: " << grades[0] << endl;
+    cout << "آخر درجة: " << grades[4] << endl;
+
+    grades[2] = 75;   // غيّرنا العلبة رقم 2
+
+    int total = 0;
+    for (int i = 0; i < 5; i++) {
+        cout << "درجة " << i << " = " << grades[i] << endl;
+        total += grades[i];
+    }
+    cout << "المجموع: " << total << endl;
+    return 0;
+}
+  </script></div>
+  <div class="warn"><b>⚠️ حجم الـ array ثابت</b>لو عملت array فيها 5 علب، هتفضل 5 للأبد. وأرقامها من 0 لـ 4، يعني <code class="in">grades[5]</code> مش موجودة ومش هتلاقي رسالة غلط واضحة، هتلاقي أرقام غريبة! 😱 عشان كده فيه حاجة أحسن في الدرس الجاي 👇</div>
+</section>
+
+<!-- 12 -->
+<section class="lesson" id="l12" data-title="vector: القطر اللي بيكبر">
+  <h2><span class="num">12</span> vector: القطر اللي بيكبر 🚂</h2>
+  <p>الـ <code class="in">vector</code> زي الـ array، بس <b>تقدر تزوّد فيه عربيات</b> وقت ما تحب. ده اللي بيقابل الـ <b>list</b> في بايثون.</p>
+  <table class="ref">
+    <tr><th>الأمر</th><th>بيعمل إيه</th></tr>
+    <tr><td>v.push_back(x)</td><td>زوّد x في الآخر (زي append)</td></tr>
+    <tr><td>v.size()</td><td>عدد العناصر (زي len)</td></tr>
+    <tr><td>v[i]</td><td>العنصر رقم i</td></tr>
+    <tr><td>v.pop_back()</td><td>شيل آخر عنصر</td></tr>
+  </table>
+  <div class="example"><script type="text/plain">
+#include <iostream>
+#include <vector>
+#include <string>
+using namespace std;
+
+int main() {
+    vector<string> fruits = {"تفاح", "موز"};
+    fruits.push_back("مانجا");   // زوّدنا واحدة
+
+    cout << "عندي " << fruits.size() << " فاكهة" << endl;
+
+    for (int i = 0; i < fruits.size(); i++) {
+        cout << i << ": " << fruits[i] << endl;
+    }
+
+    // طريقة أسهل للف على كل العناصر
+    for (string f : fruits) {
+        cout << "🍽️ " << f << endl;
+    }
+    return 0;
+}
+  </script></div>
+  <div class="tip"><b>💡 النوع بين &lt; &gt;</b><code class="in">vector&lt;int&gt;</code> قطر أرقام، و <code class="in">vector&lt;string&gt;</code> قطر كلام. ومتنساش <code class="in">#include &lt;vector&gt;</code>.</div>
+</section>
+
+<!-- 13 -->
+<section class="lesson" id="l13" data-title="string: اللعب بالكلام">
+  <h2><span class="num">13</span> string: اللعب بالكلام 🔤</h2>
+  <table class="ref">
+    <tr><th>الأمر</th><th>بيعمل إيه</th><th>مثال على "Hello"</th></tr>
+    <tr><td>s.length()</td><td>عدد الحروف</td><td>5</td></tr>
+    <tr><td>s[0]</td><td>حرف واحد برقمه</td><td>H</td></tr>
+    <tr><td>s.substr(من, كام)</td><td>حتة من الكلام</td><td><code class="in">s.substr(1, 3)</code> = ell</td></tr>
+    <tr><td>s + t</td><td>لزق كلامين</td><td>"Hello" + "!" = Hello!</td></tr>
+    <tr><td>s.find("l")</td><td>مكان أول ظهور</td><td>2</td></tr>
+  </table>
+  <div class="example"><script type="text/plain">
+#include <iostream>
+#include <string>
+using namespace std;
+
+int main() {
+    string word = "Programming";
+
+    cout << "عدد الحروف: " << word.length() << endl;
+    cout << "أول حرف: " << word[0] << endl;
+    cout << "آخر حرف: " << word[word.length() - 1] << endl;
+    cout << "أول 3 حروف: " << word.substr(0, 3) << endl;
+
+    string first = "Mero";
+    string full = first + " Ali";
+    cout << full << endl;
+
+    // اطبع الكلمة حرف حرف بالعكس
+    for (int i = word.length() - 1; i >= 0; i--) {
+        cout << word[i];
+    }
+    cout << endl;
+    return 0;
+}
+  </script></div>
+  <div class="warn"><b>⚠️ الحروف العربي</b>الحرف العربي بياخد أكتر من خانة جوه الـ string، فـ <code class="in">length()</code> هتطلع رقم أكبر من عدد الحروف اللي شايفها. عشان كده بنتمرن هنا بكلام إنجليزي.</div>
+</section>
+
+<!-- 14 -->
+<section class="lesson" id="l14" data-title="الفانكشن: المكنة">
+  <h2><span class="num">14</span> الفانكشن: مكنة بتعمل حاجة ⚙️</h2>
+  <p>الفانكشن = <b>مكنة</b> ليها اسم: بتدخّلها حاجات، وبترجعلك نتيجة. في C++ لازم تقول <b>نوع النتيجة</b> و<b>نوع كل حاجة داخلة</b>.</p>
+  <div class="anatomy" style="text-align:center">
+    <span style="background:#b45309">int</span> <span style="background:#6d28d9">add</span>(<span style="background:#047857">int a, int b</span>) { <span style="background:#334155">return a + b;</span> }
+  </div>
+  <div class="lbls">
+    <span style="background:#fef3c7">📤 نوع اللي هيرجع</span>
+    <span style="background:#ede9fe">🏷️ اسم المكنة</span>
+    <span style="background:#d1fae5">📥 الحاجات الداخلة وأنواعها</span>
+  </div>
+  <div class="example"><script type="text/plain">
+#include <iostream>
+#include <string>
+using namespace std;
+
+int add(int a, int b) {
+    return a + b;
+}
+
+double area(double r) {
+    return 3.14 * r * r;
+}
+
+// void = مبترجعش حاجة، بتعمل حاجة وبس
+void greet(string name) {
+    cout << "أهلًا يا " << name << " 👋" << endl;
+}
+
+int main() {
+    cout << add(3, 4) << endl;
+    cout << add(10, 20) << endl;
+    cout << "مساحة الدايرة: " << area(2) << endl;
+    greet("مروة");
+    greet("علي");
+    return 0;
+}
+  </script></div>
+  <div class="warn"><b>⚠️ الترتيب مهم</b>الفانكشن لازم تتكتب <b>فوق</b> الـ <code class="in">main</code> اللي بتستخدمها، عشان الكمبيوتر بيقرا من فوق لتحت.</div>
+</section>
+
+<!-- 15 -->
+<section class="lesson" id="l15" data-title="مشروع: خمّن الرقم">
+  <h2><span class="num">15</span> 🎯 مشروع: لعبة خمّن الرقم</h2>
+  <p>هنجمع كل حاجة: <b>متغيرات</b>، <b>cin</b>، <b>while</b>، <b>if/else</b>، وكمان <b>رقم عشوائي</b> بـ <code class="in">rand()</code>.</p>
+  <div class="example" data-stdin="10 15 13 14 12 11 16 17 18 19 20 1 2 3 4 5 6 7 8 9"><script type="text/plain">
+#include <iostream>
+#include <cstdlib>   // عشان rand
+#include <ctime>     // عشان time
+using namespace std;
+
+int main() {
+    srand(time(0));                 // كل مرة أرقام عشوائية مختلفة
+    int secret = rand() % 20 + 1;   // رقم من 1 لـ 20
+    int guess = 0, tries = 0;
+
+    cout << "🤫 أنا اخترت رقم من 1 لـ 20... خمّن!" << endl;
+    while (guess != secret) {
+        cin >> guess;
+        tries++;
+        cout << "تخمينك: " << guess << " ← ";
+        if (guess > secret) {
+            cout << "⬇️ أصغر من كده" << endl;
+        } else if (guess < secret) {
+            cout << "⬆️ أكبر من كده" << endl;
+        } else {
+            cout << "🎉 صح! خدت " << tries << " محاولات" << endl;
+        }
+    }
+    return 0;
+}
+  </script></div>
+  <div class="tip"><b>💡 إزاي <code class="in">rand() % 20 + 1</code> بتشتغل؟</b><code class="in">rand()</code> بتطلّع رقم عشوائي كبير. <code class="in">% 20</code> بيخليه من 0 لـ 19. و <code class="in">+ 1</code> بيخليه من 1 لـ 20. 🎲<br>هنا التخمينات مكتوبة جاهزة في 📥 المدخلات. انسخ الكود على جهازك والعب بجد!</div>
+</section>
+
+<!-- 16 -->
+<section class="lesson" id="l16" data-title="🔮 خمّن الناتج">
+  <h2><span class="num">16</span> 🔮 لعبة: خمّن الناتج</h2>
+  <p>اقرا الكود وقول هيطبع إيه <b>قبل</b> ما تشوف الإجابة. فيه فخاخ مخصوص لـ C++ 😈.</p>
+  <div class="game" id="gGuess">
+    <div class="game-h">🎮 <span id="ggN"></span> <span class="badge" id="ggScore">0</span></div>
+    <div class="codeview" id="ggCode" style="font-size:1.05rem"></div>
+    <div class="choices mono" id="ggCh"></div>
+    <div class="msg" id="ggMsg"></div>
+  </div>
+</section>
+
+<!-- 17 -->
+<section class="lesson" id="l17" data-title="الأخطاء الشائعة">
+  <h2><span class="num">17</span> الأخطاء: صحابك الجداد 🐞</h2>
+  <p>في C++ الـ compiler بيراجع الكود كله <b>قبل</b> ما يشغّله، ولو لقى غلطة مش هيشغّل خالص. والصفحة دي بتترجملك الرسالة بالمصري. شغّل ده:</p>
+  <div class="example"><script type="text/plain">
+#include <iostream>
+using namespace std;
+
+int main() {
+    int age = 20
+    cout << "عندي " << age << " سنة" << endl;
+    return 0;
+}
+  </script></div>
+  <table class="ref">
+    <tr><th>الرسالة</th><th>يعني إيه بالمصري</th></tr>
+    <tr><td>expected ';'</td><td>نسيت <code class="in">;</code> في آخر السطر (غالبًا السطر اللي قبل الرقم).</td></tr>
+    <tr><td>was not declared in this scope</td><td>بتستخدم اسم مش متعرّف: مكتوب غلط، أو نسيت تكتب نوعه، أو نسيت <code class="in">using namespace std;</code>.</td></tr>
+    <tr><td>does not name a type</td><td>اسم النوع غلط، زي <code class="in">String</code> بدل <code class="in">string</code>.</td></tr>
+    <tr><td>expected '}'</td><td>قوس معكوف ناقص.</td></tr>
+    <tr><td>missing terminating "</td><td>تنصيص فتحته ومقفلتوش.</td></tr>
+    <tr><td>invalid conversion</td><td>بتحط نوع في علبة نوع تاني مينفعش.</td></tr>
+  </table>
+  <div class="tip"><b>💡 رقم السطر</b>الرسالة بتقولك رقم السطر. ولو الغلطة <code class="in">;</code> ناقصة، ساعات بيشاور على السطر <b>اللي بعدها</b>، فبص على اللي قبله كمان. دوس ✏️ عدّل وصلّح المثال اللي فوق!</div>
+</section>
+
+<!-- 18 -->
+<section class="lesson" id="l18" data-title="🧠 اختبر نفسك">
+  <h2><span class="num">18</span> 🧠 اختبر نفسك</h2>
+  <div class="game quiz" id="quiz"></div>
+</section>
+
+<!-- 19 -->
+<section class="lesson" id="l19" data-title="🧪 ملعب C++">
+  <h2><span class="num">19</span> 🧪 ملعب C++</h2>
+  <p>اكتب أي كود C++ ودوس ▶️ شغّل. اختار مثال جاهز أو جرّب التحديات.</p>
+  <div class="pg-tools">
+    <button id="pgRun" class="green">▶️ شغّل (Ctrl+Enter)</button>
+    <select id="pgTpl">
+      <option value="">📂 ابدأ بمثال جاهز...</option>
+      <option value="table">جدول الضرب</option>
+      <option value="pyramid">هرم نجوم ⭐</option>
+      <option value="grades">متوسط الدرجات</option>
+      <option value="calc">آلة حاسبة (cin)</option>
+    </select>
+    <button id="pgClear" class="gray">🗑️ مسح</button>
+    <button id="pgSave" class="gray">💾 حمّل كملف .cpp</button>
+  </div>
+  <div class="pg-wrap">
+    <div class="pg-pane"><div class="ex-bar code"><span>⚙️ اكتب C++ هنا</span></div><textarea id="pgCode" spellcheck="false"></textarea>
+      <div class="ex-bar in"><span>📥 المدخلات (لو الكود فيه cin)</span></div><textarea id="pgIn" class="stdin" spellcheck="false"></textarea></div>
+    <div class="pg-pane"><div class="ex-bar con"><span>🖥️ الناتج</span></div><div class="console" id="pgCon"></div></div>
+  </div>
+  <div class="tip"><b>💡</b>زرار Tab بيعمل 4 مسافات. وكلامك بيتحفظ لوحده.</div>
+  <h3 class="sub">🎯 تحديات</h3>
+  <ol class="challenges">
+    <li>اطبع اسمك 10 مرات بلوب. <button class="try" data-c="1">ابدأ</button></li>
+    <li>اعمل فانكشن بتاخد رقم وتقول زوجي ولا فردي. <button class="try" data-c="2">ابدأ</button></li>
+    <li>اجمع الأرقام من 1 لـ 100. <button class="try" data-c="3">ابدأ</button></li>
+    <li>عندك array درجات، اطبع أعلى درجة. <button class="try" data-c="4">ابدأ</button></li>
+    <li>اقلب كلمة بالمقلوب بلوب. <button class="try" data-c="5">ابدأ</button></li>
+  </ol>
+  <div class="idea"><b>🚀 خطوتك الجاية</b>مبروك! إنت كده عارف أساسيات C++ 🎓. الخطوة الجاية: اتعلم الـ <b>struct</b> و <b>class</b> (البرمجة الكائنية)، وجرّب تحل مسائل على مواقع زي <b>Codeforces</b>. وكل ما تتزنق، اطبع كل حاجة بـ cout وشوف إيه اللي بيحصل.</div>
+</section>
+
+</main>
+</div>
+
+<footer>صُنع بحب ❤️ عشان تتعلم C++ وإنت بتلعب · <a href="index.html">HTML</a> · <a href="css.html">CSS</a> · <a href="js.html">JavaScript</a> · <a href="python.html">Python</a></footer>
+<button id="topBtn" title="لفوق" onclick="window.scrollTo({top:0})">↑</button>
+
+<script>
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function hlCpp(src){
+  var re=/(\/\/.*$|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|(^\s*#\s*\w+.*$)|\b(int|double|float|char|bool|string|void|return|if|else|for|while|do|break|continue|true|false|const|auto|using|namespace|std|vector|switch|case|default|long|struct|class)\b|\b(\d+(?:\.\d+)?)\b|\b(cout|cin|endl|getline|main|rand|srand|time|push_back|size|length|substr|pop_back|find)\b/gm;
+  var out='',last=0,m;
+  while((m=re.exec(src))){out+=esc(src.slice(last,m.index));var c=m[1]?'c':m[2]?'v':m[3]?'p':m[4]?'t':m[5]?'e':'a';out+='<span class="'+c+'">'+esc(m[0])+'</span>';last=re.lastIndex;}
+  return out+esc(src.slice(last));
+}
+function dedent(s){
+  s=s.replace(/^\s*\n/,'').replace(/\s+$/,'');
+  var lines=s.split('\n'),min=Infinity;
+  lines.forEach(function(l){if(l.trim()){var n=l.match(/^ */)[0].length;if(n<min)min=n;}});
+  return lines.map(function(l){return l.slice(min===Infinity?0:min);}).join('\n');
+}
+function explainCpp(m){
+  var x;
+  if(/expected ';'|expected ',' or ';'/.test(m))return '✏️ نسيت الفاصلة المنقوطة ; في آخر السطر (غالبًا السطر اللي قبل رقم الغلطة). في C++ كل أمر لازم يخلص بـ ;';
+  if((x=/'(\w+)' was not declared in this scope/.exec(m))){
+    if(/^(cout|cin|endl|string|vector|getline)$/.test(x[1]))return '📚 «'+x[1]+'» مش معروف! نسيت تكتب using namespace std; فوق، أو نسيت #include المناسب (iostream أو string أو vector).';
+    return '🤔 «'+x[1]+'» مش متعرّف! يا إمّا كاتب الاسم غلط (الكابيتال والسمول بيفرقوا)، يا إمّا نسيت تعرّفه بنوعه الأول (زي int '+x[1]+' = 0;)، يا إمّا بتستخدمه برّه الـ { } اللي اتعرّف جواها.';
+  }
+  if(/does not name a type/.test(m))return '🏷️ اسم النوع مكتوب غلط أو مش معروف. مثلًا string بحروف صغيرة (مش String)، ومتنساش #include المناسب.';
+  if(/missing terminating/.test(m))return '💬 فيه تنصيص مفتوح ومقفلتوش. الكلام لازم يبقى بين "علامتين" على نفس السطر.';
+  if(/undefined reference to .?main/.test(m))return '🚪 مفيش int main()! كل برنامج C++ لازم يبقى فيه main عشان يبدأ منها.';
+  if(/No such file or directory/.test(m))return '📚 اسم المكتبة اللي في #include مكتوب غلط.';
+  if(/expected '\}'|expected declaration|expected '\)'|expected '\('|expected primary-expression|expected unqualified-id/.test(m))return '🧱 فيه قوس ناقص أو زيادة: ( ) أو { }، أو حاجة ناقصة قبل المكان ده. عدّ الأقواس اللي فتحتها واتأكد إن كل واحد ليه قفلة.';
+  if(/invalid conversion|cannot convert|could not convert/.test(m))return '🧩 بتحط قيمة من نوع في علبة من نوع تاني مينفعش (زي كلام في int). راجع أنواع المتغيرات.';
+  if(/no match for 'operator/.test(m))return '🧩 بتعمل عملية (+ أو << أو >>) بين حاجات مينفعش. اتأكد إنك كاتب << مع cout و >> مع cin.';
+  if(/invalid operands/.test(m))return '🧩 بتعمل عملية بين نوعين مينفعش. لو بتلزق كلام، خلي واحد منهم على الأقل string مش "تنصيص" لوحده.';
+  if(/redeclaration|conflicting declaration|redefinition/.test(m))return '♻️ عرّفت نفس الاسم مرتين. اكتب النوع (int ...) أول مرة بس، وبعد كده استخدم الاسم من غير النوع.';
+  if(/return-statement with a value|return-statement with no value/.test(m))return '↩️ مشكلة في return: الفانكشن void مبترجعش حاجة، والفانكشن اللي ليها نوع لازم ترجّع قيمة.';
+  if(/too few arguments|too many arguments/.test(m))return '📥 بتنادي الفانكشن بعدد حاجات داخلة غلط. عدّ الحاجات اللي بين القوسين.';
+  return '🐞 فيه غلطة في الكتابة. بص على رقم السطر واقرا الرسالة الإنجليزي.';
+}
+function explainRun(s){
+  if(/SIGFPE|Floating point/i.test(s))return '🙅 قسمت على صفر! ده ممنوع في الرياضيات وفي C++.';
+  if(/out_of_range/.test(s))return '🚂 بتطلب خانة مش موجودة. افتكر: العد بيبدأ من 0، وآخر خانة رقمها size() - 1.';
+  if(/SIGSEGV|Segmentation/i.test(s))return '💥 البرنامج حاول يوصل لحتة في الذاكرة مش بتاعته. غالبًا رقم خانة في array أو vector أكبر من حجمها.';
+  if(/time|Killed/i.test(s))return '⏳ البرنامج خد وقت طويل أوي. يمكن فيه لوب مبيخلصش؟ أو مستني cin ومفيش مدخلات كفاية في 📥.';
+  return '🐞 البرنامج وقف بغلطة وهو شغّال.';
+}
+
+/* ===== تشغيل C++ ===== */
+/* الكود بيتبعت لـ Compiler Explorer (godbolt.org) يعمله compile بـ g++ ويشغّله، ولو مردّش بنجرّب Wandbox */
+var CACHE={};
+function txtOf(a){return (a||[]).map(function(x){return x.text;}).join('\n');}
+function withTimeout(ms){var c=new AbortController();setTimeout(function(){c.abort();},ms);return c.signal;}
+function godbolt(code,stdin){
+  return fetch('https://godbolt.org/api/compiler/g132/compile',{method:'POST',signal:withTimeout(25000),
+    headers:{'Content-Type':'application/json','Accept':'application/json'},
+    body:JSON.stringify({source:code,lang:'c++',allowStoreCodeDebug:false,options:{userArguments:'-std=c++17 -O0 -fdiagnostics-color=never',
+      executeParameters:{args:[],stdin:stdin},compilerOptions:{executorRequest:true},filters:{execute:true},tools:[],libraries:[]}})
+  }).then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json();}).then(function(j){
+    var b=j.buildResult||{};
+    if(b.code!==undefined&&b.code!==0)return {compile:txtOf(b.stderr)||txtOf(b.stdout)||'compile error'};
+    return {out:txtOf(j.stdout),stderr:txtOf(j.stderr),exit:j.code,timedOut:!!j.timedOut};
+  });
+}
+function wandbox(code,stdin){
+  return fetch('https://wandbox.org/api/compile.json',{method:'POST',signal:withTimeout(40000),headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({code:code,compiler:'gcc-head',options:'c++17','compiler-option-raw':'-fdiagnostics-color=never',stdin:stdin})
+  }).then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json();}).then(function(j){
+    if(j.compiler_error&&/error/.test(j.compiler_error)&&!j.program_output&&!j.program_error)return {compile:j.compiler_error};
+    return {out:(j.program_output||'').replace(/\n$/,''),stderr:j.program_error||j.signal||'',exit:+j.status||0};
+  });
+}
+/* بيرجّع: { out, err, line, why, offline } */
+function normalize(r){
+  if(r.compile!=null){
+    var ls=r.compile.split('\n'),m=null;
+    for(var i=0;i<ls.length&&!m;i++)m=/(?:<source>|prog\.cc)?:(\d+):\d+: (?:fatal )?error: (.*)/.exec(ls[i]);
+    var msg=m?m[2]:(ls.filter(function(l){return /error/.test(l);})[0]||ls[0]||'compile error');
+    return {out:'',err:(m?'سطر '+m[1]+': ':'')+msg,line:m?+m[1]:null,why:explainCpp(msg),compile:true};
+  }
+  var out=r.out||'',se=r.stderr||'';
+  if(r.timedOut)return {out:out,err:'الكود خد وقت طويل أوي (يمكن فيه لوب مبيخلصش؟)',why:explainRun('time')};
+  if(r.exit!==0&&r.exit!=null){var last=se.trim().split('\n').pop()||('exit code '+r.exit);return {out:out,err:last,why:explainRun(se+' '+r.exit),stderr:se};}
+  return {out:out,stderr:se};
+}
+window.cppCapture=function(code,stdin){
+  stdin=stdin||'';
+  var k=stdin+'\u0000'+code,cache=!/rand\s*\(|time\s*\(/.test(code);
+  if(cache&&CACHE[k])return CACHE[k];
+  var p=godbolt(code,stdin).catch(function(){return wandbox(code,stdin);}).then(normalize,function(){return {offline:true};});
+  if(cache){CACHE[k]=p;p.then(function(r){if(r.offline)delete CACHE[k];});}
+  return p;
+};
+function addLine(con,cls,text){var e=con.querySelector('.empty');if(e)e.remove();var d=document.createElement('div');if(cls)d.className=cls;d.textContent=text===''?' ':text;con.appendChild(d);}
+function runCpp(code,stdin,con){
+  con.innerHTML='<div class="empty">⏳ بنعمل compile ونشغّل...</div>';
+  return window.cppCapture(code,stdin).then(function(r){
+    con.innerHTML='';
+    if(r.offline){con.innerHTML='<div class="empty">❌ معرفناش نوصل لسيرفر الـ compile. اتأكد إنك متوصل بالنت وجرّب تاني.</div>';return;}
+    if(r.out)r.out.split('\n').forEach(function(l){addLine(con,'',l);});
+    if(r.stderr&&!r.err)r.stderr.trim().split('\n').forEach(function(l){addLine(con,'err',l);});
+    if(r.err){
+      addLine(con,'err','❌ '+(r.compile?'غلطة compile — ':'')+r.err);
+      var w=document.createElement('div');w.className='why';w.textContent=r.why;con.appendChild(w);
+    }
+    if(!con.children.length)con.innerHTML='<div class="empty">(البرنامج اشتغل بس مطبعش حاجة)</div>';
+  });
+}
+
+/* ===== صناديق الأمثلة ===== */
+document.querySelectorAll('.example').forEach(function(box){
+  var s=box.querySelector('script[type="text/plain"]'),original=dedent(s.textContent),stdin0=box.getAttribute('data-stdin')||'';
+  var hasIn=/\bcin\b/.test(original)||!!stdin0;
+  box.innerHTML='<div class="ex-bar code"><span>⚙️ الكود</span><span><button class="run">▶️ شغّل</button><button class="ed">✏️ عدّل</button><button class="ghost rs" style="display:none">↩️ الأصلي</button><button class="ghost cp">📋 نسخ</button></span></div>'+
+    '<pre class="code"></pre><textarea class="code" spellcheck="false"></textarea>'+
+    '<div class="inwrap"'+(hasIn?'':' style="display:none"')+'><div class="ex-bar in"><span>📥 المدخلات (اللي هيتكتب للبرنامج)</span></div><textarea class="stdin" spellcheck="false"></textarea></div>'+
+    '<div class="ex-bar con"><span>🖥️ الناتج</span></div><div class="console"><div class="empty">دوس ▶️ شغّل</div></div>';
+  var pre=box.querySelector('pre'),ta=box.querySelector('textarea.code'),si=box.querySelector('textarea.stdin'),con=box.querySelector('.console'),inwrap=box.querySelector('.inwrap');
+  var bRun=box.querySelector('.run'),bEd=box.querySelector('.ed'),bRs=box.querySelector('.rs'),bCp=box.querySelector('.cp');
+  ta.value=original;si.value=stdin0;pre.innerHTML=hlCpp(original);
+  bRun.onclick=function(){pre.innerHTML=hlCpp(ta.value);if(/\bcin\b/.test(ta.value))inwrap.style.display='';runCpp(ta.value,si.value,con);};
+  bEd.onclick=function(){
+    if(ta.style.display==='block'){ta.style.display='none';pre.style.display='block';pre.innerHTML=hlCpp(ta.value);bEd.textContent='✏️ عدّل';}
+    else{ta.style.height=Math.max(pre.offsetHeight,140)+'px';ta.style.display='block';pre.style.display='none';ta.focus();bEd.textContent='✅ خلصت';bRs.style.display='inline-block';}
+  };
+  ta.addEventListener('keydown',function(e){if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();bRun.onclick();}if(e.key==='Tab'){e.preventDefault();var a=ta.selectionStart;ta.value=ta.value.slice(0,a)+'    '+ta.value.slice(ta.selectionEnd);ta.selectionStart=ta.selectionEnd=a+4;}});
+  bRs.onclick=function(){ta.value=original;si.value=stdin0;pre.innerHTML=hlCpp(original);bRun.onclick();};
+  bCp.onclick=function(){if(navigator.clipboard)navigator.clipboard.writeText(ta.value).then(function(){bCp.textContent='✔️ اتنسخ';setTimeout(function(){bCp.textContent='📋 نسخ';},1500);});};
+});
+
+/* ===== الفهرس ===== */
+(function(){
+  var toc=$('toc'),secs=document.querySelectorAll('section.lesson');
+  secs.forEach(function(sec,i){var a=document.createElement('a');a.href='#'+sec.id;a.textContent=(i+1)+'. '+sec.dataset.title;toc.appendChild(a);});
+  var links=toc.querySelectorAll('a');
+  window.addEventListener('scroll',function(){var c=0;secs.forEach(function(s,i){if(s.getBoundingClientRect().top<120)c=i;});links.forEach(function(l,i){l.classList.toggle('active',i===c);});});
+})();
+
+/* ================= الألعاب ================= */
+/* ---------- اختار النوع ---------- */
+(function(){
+  var T=['int','double','char','string','bool'];
+  var Q=[
+    {v:'25',a:'int',w:'رقم صحيح من غير كسور.'},
+    {v:'3.14',a:'double',w:'فيه كسر (علامة عشرية) يبقى double.'},
+    {v:"'A'",a:'char',w:'حرف واحد بين علامتين مفردين \' \' يبقى char.'},
+    {v:'"أحمد"',a:'string',w:'كلام بين علامتين مزدوجين " " يبقى string.'},
+    {v:'true',a:'bool',w:'صح أو غلط يبقى bool.'},
+    {v:'"25"',a:'string',w:'خلي بالك! الرقم بين تنصيص يبقى كلام (string) مش رقم.'},
+    {v:'-7',a:'int',w:'الأرقام السالبة الصحيحة برضه int.'},
+    {v:"'7'",a:'char',w:'ده حرف 7 بين علامتين مفردين، يعني char مش int.'},
+    {v:'0.5',a:'double',w:'فيه كسر يبقى double.'},
+    {v:'false',a:'bool',w:'false = غلط، ودي قيمة bool.'}
+  ];
+  var i=0,score=0;
+  function show(){
+    if(i>=Q.length){$('gtVal').textContent='🏁 '+score+' / '+Q.length;$('gtCh').innerHTML='';$('gtMsg').innerHTML='<button class="btn">🔁 من الأول</button>';$('gtMsg').querySelector('button').onclick=function(){i=0;score=0;show();};return;}
+    var q=Q[i],lock=false;$('gtVal').textContent=q.v;$('gtScore').textContent='النقط: '+score;$('gtMsg').textContent='';
+    var ch=$('gtCh');ch.innerHTML='';
+    T.forEach(function(t){var b=document.createElement('button');b.textContent=t;b.onclick=function(){
+      if(lock)return;lock=true;
+      if(t===q.a){score++;b.className='right';$('gtMsg').innerHTML='<span class="ok">✅ صح! '+esc(q.w)+'</span>';}
+      else{b.className='wrong';ch.children[T.indexOf(q.a)].className='right';$('gtMsg').innerHTML='<span class="no">❌ لأ، ده '+q.a+'. '+esc(q.w)+'</span>';}
+      $('gtScore').textContent='النقط: '+score;
+      setTimeout(function(){i++;show();},1600);
+    };ch.appendChild(b);});
+  }
+  show();
+})();
+
+/* ---------- خمّن الناتج ---------- */
+(function(){
+  var Q=[
+    {c:'cout << 7 / 2;',o:['3.5','3','4'],a:1,w:'الاتنين int، فالقسمة بترمي الكسر = 3.'},
+    {c:'cout << 7.0 / 2;',o:['3.5','3','7.02'],a:0,w:'7.0 double، فالكسر بيفضل = 3.5.'},
+    {c:'cout << 10 % 3;',o:['3','1','0'],a:1,w:'10 على 3 = 3 والباقي 1.'},
+    {c:'int x = 5;\nx++;\nx += 2;\ncout << x;',o:['7','8','6'],a:1,w:'5 ← 6 (بـ ++) ← 8 (بـ += 2).'},
+    {c:'cout << "5" << 5;',o:['10','55','Error'],a:1,w:'بيطبع "5" وبعدها 5 لازقين = 55. مفيش جمع هنا.'},
+    {c:'cout << (3 > 2);',o:['true','1','yes'],a:1,w:'cout بتطبع true على إنها 1 (و false = 0).'},
+    {c:'for (int i = 0; i < 3; i++)\n    cout << i;',o:['123','012','0123'],a:1,w:'من 0 لحد قبل 3، ومفيش مسافات ولا endl = 012.'},
+    {c:'string s = "Hello";\ncout << s.length();',o:['4','5','6'],a:1,w:'H-e-l-l-o = 5 حروف.'},
+    {c:'int a[3] = {10, 20, 30};\ncout << a[1];',o:['10','20','30'],a:1,w:'العد بيبدأ من 0، فـ a[1] هي التانية = 20.'},
+    {c:'int n = 4;\nif (n % 2 == 0)\n    cout << "زوجي";\nelse\n    cout << "فردي";',o:['زوجي','فردي','4'],a:0,w:'4 % 2 = 0، فالشرط صح.'}
+  ];
+  var i=0,score=0;
+  function show(){
+    if(i>=Q.length){$('ggN').textContent='🏁 خلصت!';$('ggCode').textContent='النتيجة: '+score+' من '+Q.length;$('ggCh').innerHTML='';$('ggMsg').innerHTML='<button class="btn">🔁 من الأول</button>';$('ggMsg').querySelector('button').onclick=function(){i=0;score=0;show();};return;}
+    var q=Q[i],lock=false;$('ggN').textContent='سؤال '+(i+1)+' من '+Q.length;$('ggScore').textContent='النقط: '+score;$('ggCode').innerHTML=hlCpp(q.c);$('ggMsg').textContent='';
+    var ch=$('ggCh');ch.innerHTML='';
+    q.o.forEach(function(o,k){var b=document.createElement('button');b.textContent=o;b.onclick=function(){
+      if(lock)return;lock=true;
+      if(k===q.a){score++;b.className='right';$('ggMsg').innerHTML='<span class="ok">✅ صح! '+q.w+'</span>';}
+      else{b.className='wrong';ch.children[q.a].className='right';$('ggMsg').innerHTML='<span class="no">❌ لأ. '+q.w+'</span>';}
+      var n=document.createElement('button');n.className='btn';n.textContent='➡️ اللي بعده';n.style.marginTop='8px';n.onclick=function(){i++;show();};$('ggMsg').appendChild(document.createElement('br'));$('ggMsg').appendChild(n);
+    };ch.appendChild(b);});
+  }
+  show();
+})();
+
+/* ---------- الاختبار ---------- */
+(function(){
+  var Q=[
+    {q:'كل أمر في C++ لازم يخلص بإيه؟',o:['<code>:</code>','<code>;</code>','ولا حاجة'],a:1,w:'الفاصلة المنقوطة ; زي النقطة في آخر الجملة.'},
+    {q:'البرنامج بيبدأ يتنفّذ من أنهي فانكشن؟',o:['<code>start()</code>','<code>main()</code>','<code>run()</code>'],a:1,w:'int main() هي الباب الرئيسي.'},
+    {q:'عشان تطبع بتستخدم؟',o:['<code>cout &lt;&lt;</code>','<code>cin &gt;&gt;</code>','<code>print()</code>'],a:0,w:'cout مع << للطباعة.'},
+    {q:'أنهي نوع يشيل <code>9.5</code>؟',o:['<code>int</code>','<code>double</code>','<code>char</code>'],a:1,w:'الأرقام اللي فيها كسور = double.'},
+    {q:'<code>cout &lt;&lt; 9 / 2;</code> بيطبع؟',o:['4.5','4','5'],a:1,w:'int على int بيرمي الكسر.'},
+    {q:'المقارنة «بيساوي» بتتكتب إزاي؟',o:['<code>=</code>','<code>==</code>','<code>===</code>'],a:1,w:'== للمقارنة، و = للتخزين.'},
+    {q:'<code>for (int i = 0; i &lt; 4; i++)</code> هتلف كام مرة؟',o:['3','4','5'],a:1,w:'0، 1، 2، 3 = 4 مرات.'},
+    {q:'عشان تزوّد عنصر في آخر vector؟',o:['<code>.append()</code>','<code>.push_back()</code>','<code>.add()</code>'],a:1,w:'push_back في C++.'},
+    {q:'الفانكشن اللي مبترجعش حاجة نوعها؟',o:['<code>int</code>','<code>void</code>','<code>none</code>'],a:1,w:'void = مبترجعش حاجة.'},
+    {q:'عشان تستخدم <code>cout</code> لازم تكتب فوق؟',o:['<code>#include &lt;iostream&gt;</code>','<code>import cout</code>','<code>#include &lt;math&gt;</code>'],a:0,w:'iostream هي مكتبة الإدخال والإخراج.'}
+  ];
+  var el=$('quiz'),i=0,score=0;
+  function show(){
+    if(i>=Q.length){el.innerHTML='<div class="game-h">🏁 خلصت!</div><p style="font-size:1.3rem">نتيجتك: <b>'+score+' من '+Q.length+'</b> '+(score===Q.length?'🏆 مبرمج C++ رسمي!':score>=7?'🔥 ممتاز!':'💪 كويس، راجع واعيد.')+'</p><button class="btn">🔁 من الأول</button>';el.querySelector('button').onclick=function(){i=0;score=0;show();};return;}
+    var q=Q[i];el.innerHTML='<div class="game-h">سؤال '+(i+1)+' من '+Q.length+' <span class="badge">النقط: '+score+'</span></div><div class="bar"><i style="width:'+(i/Q.length*100)+'%"></i></div><div class="q">'+q.q+'</div>'+q.o.map(function(o,k){return '<button class="opt" data-k="'+k+'">'+o+'</button>';}).join('')+'<div class="msg"></div>';
+    var done=false;el.querySelectorAll('.opt').forEach(function(b){b.onclick=function(){if(done)return;done=true;var k=+b.dataset.k;
+      if(k===q.a){score++;b.classList.add('right');el.querySelector('.msg').innerHTML='<span class="ok">✅ صح! '+q.w+'</span>';}
+      else{b.classList.add('wrong');el.querySelectorAll('.opt')[q.a].classList.add('right');el.querySelector('.msg').innerHTML='<span class="no">❌ لأ. '+q.w+'</span>';}
+      var n=document.createElement('button');n.className='btn';n.textContent='➡️ اللي بعده';n.onclick=function(){i++;show();};el.appendChild(n);};});
+  }
+  show();
+})();
+
+/* ---------- الملعب ---------- */
+(function(){
+  var code=$('pgCode'),inp=$('pgIn'),con=$('pgCon'),KEY='mero-cpp-playground';
+  var H='#include <iostream>\nusing namespace std;\n\n';
+  var T={
+    table:[H+'int main() {\n    int n = 7;\n    for (int i = 1; i <= 10; i++) {\n        cout << n << " × " << i << " = " << n * i << endl;\n    }\n    return 0;\n}',''],
+    pyramid:[H+'int main() {\n    int rows = 5;\n    for (int i = 1; i <= rows; i++) {\n        for (int s = 0; s < rows - i; s++) cout << " ";\n        for (int k = 0; k < i; k++) cout << "* ";\n        cout << endl;\n    }\n    return 0;\n}',''],
+    grades:['#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    vector<int> grades = {85, 92, 78, 95, 60};\n    int total = 0, best = grades[0];\n\n    for (int g : grades) {\n        total += g;\n        if (g > best) best = g;\n    }\n    double average = (double)total / grades.size();\n\n    cout << "المجموع: " << total << endl;\n    cout << "المتوسط: " << average << endl;\n    cout << "أعلى درجة: " << best << endl;\n\n    if (average >= 85) cout << "🏆 ممتاز" << endl;\n    else if (average >= 65) cout << "👍 جيد" << endl;\n    else cout << "📚 محتاج تذاكر" << endl;\n    return 0;\n}',''],
+    calc:[H+'int main() {\n    double a, b;\n    char op;\n    cin >> a >> op >> b;\n    cout << a << " " << op << " " << b << " = ";\n\n    if (op == \'+\') cout << a + b;\n    else if (op == \'-\') cout << a - b;\n    else if (op == \'*\') cout << a * b;\n    else if (op == \'/\') {\n        if (b == 0) cout << "🙅 مينفعش تقسم على صفر";\n        else cout << a / b;\n    }\n    else cout << "🤔 عملية مش معروفة";\n    cout << endl;\n    return 0;\n}','12 * 4']
+  };
+  var C={
+    '1':H+'int main() {\n    // اطبع اسمك 10 مرات\n    for (int i = 0; i < ???; i++) {\n        cout << "اكتب اسمك" << endl;\n    }\n    return 0;\n}',
+    '2':'#include <iostream>\n#include <string>\nusing namespace std;\n\nstring evenOrOdd(int n) {\n    // لو باقي قسمة n على 2 = 0 يبقى زوجي\n    return "???";\n}\n\nint main() {\n    cout << evenOrOdd(4) << endl;\n    cout << evenOrOdd(7) << endl;\n    return 0;\n}',
+    '3':H+'int main() {\n    int total = 0;\n    for (int i = 1; i <= ???; i++) {\n        total += i;\n    }\n    cout << total << endl;   // المفروض 5050\n    return 0;\n}',
+    '4':H+'int main() {\n    int grades[5] = {70, 95, 60, 88, 91};\n    int best = grades[0];\n    // لف على الدرجات ولو لقيت أكبر من best خليها هي best\n\n    cout << "أعلى درجة: " << best << endl;\n    return 0;\n}',
+    '5':'#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    string word = "Hello";\n    // لف من آخر حرف لأول حرف واطبع\n\n    cout << endl;\n    return 0;\n}'
+  };
+  function save(){try{localStorage.setItem(KEY,JSON.stringify({c:code.value,i:inp.value}));}catch(e){}}
+  function run(){save();runCpp(code.value,inp.value,con);}
+  function load(v,i){code.value=v;inp.value=i||'';code.focus();save();run();}
+  var saved=null;try{saved=JSON.parse(localStorage.getItem(KEY));}catch(e){}
+  if(saved&&saved.c&&saved.c.trim()){code.value=saved.c;inp.value=saved.i||'';}else{code.value=T.table[0];}
+  con.innerHTML='<div class="empty">دوس ▶️ شغّل</div>';
+  code.addEventListener('keydown',function(e){
+    if(e.key==='Tab'){e.preventDefault();var a=code.selectionStart;code.value=code.value.slice(0,a)+'    '+code.value.slice(code.selectionEnd);code.selectionStart=code.selectionEnd=a+4;}
+    if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();run();}
+  });
+  code.addEventListener('input',save);inp.addEventListener('input',save);
+  $('pgRun').onclick=run;
+  $('pgClear').onclick=function(){if(confirm('متأكد إنك عايز تمسح؟')){code.value='';inp.value='';con.innerHTML='';save();}};
+  $('pgTpl').onchange=function(){if(this.value){load(T[this.value][0],T[this.value][1]);this.value='';}};
+  document.querySelectorAll('.challenges .try').forEach(function(b){b.onclick=function(){code.value=C[b.dataset.c];inp.value='';save();con.innerHTML='<div class="empty">كمّل الكود ودوس ▶️ شغّل</div>';code.scrollIntoView({behavior:'smooth',block:'center'});code.focus();};});
+  $('pgSave').onclick=function(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([code.value],{type:'text/x-c++src;charset=utf-8'}));a.download='my_code.cpp';document.body.appendChild(a);a.click();a.remove();};
+})();
+</script>
+
+<script>
+/* ===== تاسكات الدروس: كل درس مقفول لحد ما تحل تاسك اللي قبله ===== */
+function __has(c, s) { return c.lines.some(function (l) { return l.indexOf(s) > -1; }); }
+/* بيلف الكود في برنامج كامل: الهيدر + main */
+function __prog(body) { return '#include <iostream>\nusing namespace std;\n\nint main() {\n' + body + '\n    return 0;\n}'; }
+/* بيغيّر اسم main بتاعة الطالب ويحط main جديدة بتجرّب الفانكشن بتاعته */
+function __test(code, body) { return code.replace(/int\s+main\s*\(\s*(void)?\s*\)/, 'int mero_user_main()') + '\nint main() {\n' + body + '\n    return 0;\n}'; }
+
+window.LESSON_TASKS = { page: 'cpp', mode: 'cpp',
+exam: [
+  { q: 'كل أمر في C++ بيخلص بإيه؟', o: ['<code>;</code>', '<code>:</code>', '<code>.</code>'], a: 0 },
+  { q: 'البرنامج بيبدأ يتنفّذ منين؟', o: ['<code>int main()</code>', '<code>#include</code>', 'أول فانكشن مكتوبة'], a: 0 },
+  { q: 'إزاي تطبع كلمة أهلًا وتنزل سطر؟', o: ['<code>print("أهلًا")</code>', '<code>cout &lt;&lt; "أهلًا" &lt;&lt; endl;</code>', '<code>cin &gt;&gt; "أهلًا";</code>'], a: 1 },
+  { q: 'إزاي تاخد رقم من المستخدم في علبة اسمها <code>n</code>؟', o: ['<code>cin &gt;&gt; n;</code>', '<code>cout &lt;&lt; n;</code>', '<code>n = input();</code>'], a: 0 },
+  { q: '<code>cout &lt;&lt; 5 / 2;</code> بيطبع كام؟', o: ['2.5', '2', '3'], a: 1 },
+  { q: 'أنهي نوع بيشيل حرف <b>واحد</b> زي <code>\'A\'</code>؟', o: ['<code>string</code>', '<code>char</code>', '<code>int</code>'], a: 1 },
+  { q: '<code>for (int i = 1; i &lt;= 3; i++)</code> بتلف على أنهي أرقام؟', o: ['0, 1, 2', '1, 2, 3', '1, 2'], a: 1 },
+  { q: 'لو <code>int a[4] = {5, 6, 7, 8};</code> يبقى <code>a[0]</code> كام؟', o: ['5', '6', '8'], a: 0 },
+  { q: 'إزاي تعرف عدد العناصر في <code>vector</code> اسمه <code>v</code>؟', o: ['<code>len(v)</code>', '<code>v.size()</code>', '<code>v.count</code>'], a: 1 },
+  { q: 'الفانكشن اللي بتعمل حاجة ومبترجعش قيمة بيبقى نوعها؟', o: ['<code>void</code>', '<code>int</code>', '<code>null</code>'], a: 0 }
+],
+tasks: {
+  l1: { q: 'أول تاسك سهل خالص 😊: خلّي البرنامج يطبع <b>أنا بتعلم سي بلس بلس</b>.<br>اكتب الكلام بين علامتين التنصيص <code>" "</code>.',
+    start: __prog('    cout << "" << endl;'), hint: 'cout &lt;&lt; "أنا بتعلم سي بلس بلس" &lt;&lt; endl;', sol: __prog('    cout << "أنا بتعلم سي بلس بلس" << endl;'),
+    check: function (c) { return __has(c, 'بتعلم سي بلس بلس') || 'البرنامج لسه مطبعش «أنا بتعلم سي بلس بلس».'; } },
+  l2: { q: 'عندك ملف اسمه <code>hello.cpp</code>. تكتب إيه في الـ Terminal عشان تعمله compile بـ <code>g++</code> ويطلع برنامج اسمه <code>hello</code>؟ اكتب الأمر بس.',
+    noRun: true, start: '', hint: 'g++ وبعدها اسم الملف وبعدها -o واسم البرنامج.', sol: 'g++ hello.cpp -o hello',
+    check: function (c) { return /^\s*g\+\+\s+(hello\.cpp\s+-o\s+hello(\.exe)?|-o\s+hello(\.exe)?\s+hello\.cpp)\s*$/.test(c.code) || 'الأمر شكله كده: g++ اسم_الملف.cpp -o اسم_البرنامج'; } },
+  l3: { q: 'اكتب <b>برنامج كامل بنفسك</b> من الصفر 💪 (الـ <code>#include</code> والـ <code>using</code> والـ <code>main</code> والـ <code>return</code>) يطبع <b>البرنامج شغال</b>.',
+    start: '', hint: '#include &lt;iostream&gt;<br>using namespace std;<br><br>int main() {<br>&nbsp;&nbsp;&nbsp;&nbsp;cout &lt;&lt; "البرنامج شغال" &lt;&lt; endl;<br>&nbsp;&nbsp;&nbsp;&nbsp;return 0;<br>}', sol: __prog('    cout << "البرنامج شغال" << endl;'),
+    check: function (c) { if (!c.has(/#include\s*<iostream>/)) return 'ناقص #include &lt;iostream&gt;'; if (!c.has(/int\s+main\s*\(/)) return 'ناقص int main()'; return __has(c, 'البرنامج شغال') || 'لازم يطبع «البرنامج شغال».'; } },
+  l4: { q: 'اطبع 3 سطور (كل واحد بـ <code>endl</code>):<br>1️⃣ اسمك.<br>2️⃣ ناتج <code>6 * 7</code> (خلّي C++ هي اللي تحسب، من غير تنصيص).<br>3️⃣ كلمة <b>C++</b>.',
+    start: __prog('    '), hint: 'cout &lt;&lt; "مروة" &lt;&lt; endl;<br>cout &lt;&lt; 6 * 7 &lt;&lt; endl;<br>cout &lt;&lt; "C++" &lt;&lt; endl;', sol: __prog('    cout << "مروة" << endl;\n    cout << 6 * 7 << endl;\n    cout << "C++" << endl;'),
+    check: function (c) { if (c.lines.length < 3) return 'محتاج 3 سطور (متنساش endl بعد كل واحد).'; if (!c.has(/6\s*\*\s*7/) || c.lines.indexOf('42') < 0) return 'اكتب 6 * 7 من غير تنصيص، والمفروض تطلع 42 في سطر لوحدها.'; return __has(c, 'C++') || 'ناقص سطر فيه C++'; } },
+  l5: { q: 'اعمل علبة <code>string</code> اسمها <code>city</code> وحط جواها اسم مدينتك، وعلبة <code>int</code> اسمها <code>year</code> فيها السنة اللي إنت فيها. واطبع: <b>أنا من</b> المدينة <b>سنة</b> السنة.',
+    start: '#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    \n    return 0;\n}', hint: 'string city = "القاهرة";<br>int year = 2026;<br>cout &lt;&lt; "أنا من " &lt;&lt; city &lt;&lt; " سنة " &lt;&lt; year &lt;&lt; endl;',
+    sol: '#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    string city = "القاهرة";\n    int year = 2026;\n    cout << "أنا من " << city << " سنة " << year << endl;\n    return 0;\n}',
+    check: function (c) { if (!c.has(/string\s+city\s*=/)) return 'اعمل العلبة: string city = "...";'; if (!c.has(/int\s+year\s*=\s*\d+/)) return 'اعمل العلبة: int year = ...;'; if (!c.has(/<<\s*city/) || !c.has(/<<\s*year/)) return 'اطبع city و year بـ cout &lt;&lt;';
+      return (__has(c, 'أنا من') && /\d{4}/.test(c.out)) || 'لازم يطبع «أنا من» وبعدها المدينة والسنة.'; } },
+  l6: { q: 'معاك <code>money = 25</code> جنيه، والكيكة بـ <code>price = 7</code>.<br>اطبع في سطرين: <b>عدد الكيك</b> اللي تقدر تجيبه (بـ <code>/</code>)، وبعدين <b>الفكة</b> اللي هتفضل (بـ <code>%</code>).',
+    start: __prog('    int money = 25;\n    int price = 7;\n    '), hint: 'cout &lt;&lt; money / price &lt;&lt; endl;<br>cout &lt;&lt; money % price &lt;&lt; endl;', sol: __prog('    int money = 25;\n    int price = 7;\n    cout << money / price << endl;\n    cout << money % price << endl;'),
+    check: function (c) { if (!c.has(/money\s*\/\s*price/) || !c.has(/money\s*%\s*price/)) return 'استخدم money / price و money % price'; return (c.lines.indexOf('3') > -1 && c.lines.indexOf('4') > -1) || 'المفروض يطلع 3 كيكات (سطر) والفكة 4 (سطر).'; } },
+  l7: { q: 'اكتب برنامج ياخد <b>رقمين</b> من المستخدم بـ <code>cin</code> ويطبع <b>مجموعهم</b>.<br><small>(هنجرّب البرنامج بتاعك بالمدخلات <code>8 5</code> وبعدين <code>100 23</code>)</small>',
+    stdin: '8 5', start: __prog('    int a, b;\n    '), hint: 'cin &gt;&gt; a &gt;&gt; b;<br>cout &lt;&lt; a + b &lt;&lt; endl;', sol: __prog('    int a, b;\n    cin >> a >> b;\n    cout << a + b << endl;'),
+    check: function (c) { if (!c.has(/cin\s*>>/)) return 'لازم تاخد الأرقام بـ cin &gt;&gt;'; if (!/\b13\b/.test(c.out)) return 'بالمدخلات 8 و 5 المفروض يطبع 13.';
+      return c.run(c.code, '100 23').then(function (d) { return /\b123\b/.test(d.out) || 'جرّبنا بـ 100 و 23 ومطلعش 123. اتأكد إنك بتجمع اللي جاي من cin مش أرقام ثابتة.'; }); } },
+  l8: { q: 'عندك <code>int temp = 35;</code>. لو الحرارة <b>أكبر من 30</b> اطبع <b>حر 🔥</b>، غير كده (<code>else</code>) اطبع <b>جو حلو</b>.<br><small>(هنجرّب بـ 35 وبـ 20)</small>',
+    start: __prog('    int temp = 35;\n    '), hint: 'if (temp &gt; 30) {<br>&nbsp;&nbsp;&nbsp;&nbsp;cout &lt;&lt; "حر 🔥" &lt;&lt; endl;<br>} else {<br>&nbsp;&nbsp;&nbsp;&nbsp;cout &lt;&lt; "جو حلو" &lt;&lt; endl;<br>}',
+    sol: __prog('    int temp = 35;\n\n    if (temp > 30) {\n        cout << "حر 🔥" << endl;\n    } else {\n        cout << "جو حلو" << endl;\n    }'),
+    check: function (c) { if (!c.has(/if\s*\(/) || !c.has(/else/)) return 'لازم تستخدم if و else.'; if (!__has(c, 'حر')) return 'بحرارة 35 المفروض يطبع «حر 🔥».';
+      return c.run(c.code.replace(/temp\s*=\s*\d+/, 'temp = 20')).then(function (d) { return (__has(d, 'جو حلو') && !__has(d, 'حر')) || 'جرّبنا بـ 20 ومطبعش «جو حلو» لوحدها. راجع الـ else.'; }); } },
+  l9: { q: 'اطبع الأرقام <b>الزوجية</b> من 2 لـ 10 (2، 4، 6، 8، 10)، كل رقم في سطر، باستخدام <code>for</code>.',
+    start: __prog('    '), hint: 'for (int i = 2; i &lt;= 10; i += 2) { cout &lt;&lt; i &lt;&lt; endl; }', sol: __prog('    for (int i = 2; i <= 10; i += 2) {\n        cout << i << endl;\n    }'),
+    check: function (c) { if (!c.has(/for\s*\(/)) return 'استخدم for.'; return c.lines.join(',') === '2,4,6,8,10' || 'اللي طبعته: ' + (c.lines.join('، ') || 'ولا حاجة') + ' والمفروض 2,4,6,8,10 كل رقم في سطر.'; } },
+  l10: { q: 'اعمل <b>عد تنازلي</b> بـ <code>while</code>: اطبع 5، 4، 3، 2، 1 (كل رقم في سطر)، وبعدين اطبع <b>انطلاق 🚀</b>.',
+    start: __prog('    int n = 5;\n    '), hint: 'while (n &gt; 0) {<br>&nbsp;&nbsp;&nbsp;&nbsp;cout &lt;&lt; n &lt;&lt; endl;<br>&nbsp;&nbsp;&nbsp;&nbsp;n--;<br>}<br>cout &lt;&lt; "انطلاق 🚀" &lt;&lt; endl;',
+    sol: __prog('    int n = 5;\n    while (n > 0) {\n        cout << n << endl;\n        n--;\n    }\n    cout << "انطلاق 🚀" << endl;'),
+    check: function (c) { if (!c.has(/while\s*\(/)) return 'استخدم while.'; if (c.lines.slice(0, 5).join(',') !== '5,4,3,2,1') return 'أول 5 سطور المفروض 5,4,3,2,1.'; return (c.lines.length === 6 && c.lines[5].indexOf('انطلاق') > -1) || 'بعد الأرقام اطبع «انطلاق 🚀» مرة واحدة بس.'; } },
+  l11: { q: 'عندك array: <code>int nums[5] = {4, 8, 15, 16, 23};</code><br>استخدم <code>for</code> عشان تجمع كل الأرقام في علبة <code>total</code>، واطبع المجموع.',
+    start: __prog('    int nums[5] = {4, 8, 15, 16, 23};\n    int total = 0;\n    '), hint: 'for (int i = 0; i &lt; 5; i++) { total += nums[i]; }<br>cout &lt;&lt; total &lt;&lt; endl;',
+    sol: __prog('    int nums[5] = {4, 8, 15, 16, 23};\n    int total = 0;\n    for (int i = 0; i < 5; i++) {\n        total += nums[i];\n    }\n    cout << total << endl;'),
+    check: function (c) { if (!c.has(/for\s*\(/) || !c.has(/nums\s*\[/)) return 'لف على nums[i] بـ for.'; if (!/\b66\b/.test(c.out)) return 'المجموع المفروض 66.';
+      return c.run(c.code.replace(/\{\s*4\s*,\s*8\s*,\s*15\s*,\s*16\s*,\s*23\s*\}/, '{1, 2, 3, 4, 5}')).then(function (d) { return /\b15\b/.test(d.out) || 'جرّبنا بأرقام تانية ومطلعش المجموع صح. اجمع من الـ array مش رقم ثابت.'; }); } },
+  l12: { q: 'اعمل <code>vector&lt;string&gt;</code> اسمه <code>pets</code> فيه حيوانين، وزوّد حيوان تالت بـ <code>push_back</code>، واطبع عددهم بـ <code>pets.size()</code>.',
+    start: '#include <iostream>\n#include <vector>\n#include <string>\nusing namespace std;\n\nint main() {\n    \n    return 0;\n}', hint: 'vector&lt;string&gt; pets = {"قطة", "كلب"};<br>pets.push_back("عصفورة");<br>cout &lt;&lt; pets.size() &lt;&lt; endl;',
+    sol: '#include <iostream>\n#include <vector>\n#include <string>\nusing namespace std;\n\nint main() {\n    vector<string> pets = {"قطة", "كلب"};\n    pets.push_back("عصفورة");\n    cout << pets.size() << endl;\n    return 0;\n}',
+    check: function (c) { if (!c.has(/vector\s*<\s*string\s*>\s*pets/)) return 'اعمل vector&lt;string&gt; pets'; if (!c.has(/pets\.push_back\(/)) return 'استخدم pets.push_back(...)'; if (!c.has(/pets\.size\(\)/)) return 'اطبع pets.size()'; return c.lines[c.lines.length - 1] === '3' || 'العدد المفروض 3.'; } },
+  l13: { q: 'عندك <code>string word = "Programming";</code><br>اطبع <b>أول 3 حروف</b> بـ <code>substr</code> في سطر، وبعدين <b>عدد الحروف</b> بـ <code>length()</code> في سطر.',
+    start: '#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    string word = "Programming";\n    \n    return 0;\n}', hint: 'cout &lt;&lt; word.substr(0, 3) &lt;&lt; endl;<br>cout &lt;&lt; word.length() &lt;&lt; endl;',
+    sol: '#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    string word = "Programming";\n    cout << word.substr(0, 3) << endl;\n    cout << word.length() << endl;\n    return 0;\n}',
+    check: function (c) { if (!c.has(/substr\s*\(/)) return 'استخدم substr.'; if (c.lines.indexOf('Pro') < 0) return 'أول 3 حروف المفروض تطلع Pro في سطر لوحدها.'; return c.lines.indexOf('11') > -1 || 'عدد الحروف المفروض 11.'; } },
+  l14: { q: 'اعمل فانكشن اسمها <code>square</code> بتاخد <code>int</code> وبترجّع <b>الرقم في نفسه</b> بـ <code>return</code>. واطبع <code>square(5)</code> من جوه الـ <code>main</code>.',
+    start: '#include <iostream>\nusing namespace std;\n\n// اكتب الفانكشن هنا (فوق main)\n\nint main() {\n    \n    return 0;\n}', hint: 'int square(int n) {<br>&nbsp;&nbsp;&nbsp;&nbsp;return n * n;<br>}<br><br>وجوه main: cout &lt;&lt; square(5) &lt;&lt; endl;',
+    sol: '#include <iostream>\nusing namespace std;\n\nint square(int n) {\n    return n * n;\n}\n\nint main() {\n    cout << square(5) << endl;\n    return 0;\n}',
+    check: function (c) { if (!c.has(/int\s+square\s*\(\s*int/)) return 'الفانكشن لازم تبقى: int square(int n)'; if (!c.has(/return/)) return 'لازم تستخدم return.'; if (c.lines.indexOf('25') < 0) return 'square(5) المفروض تطبع 25.';
+      return c.run(__test(c.code, '    std::cout << "##" << square(9) << std::endl;')).then(function (d) { return __has(d, '##81') || 'جرّبنا square(9) ومطلعش 81.'; }); } },
+  l15: { q: 'اعمل زهر 🎲: اطبع رقم عشوائي من 1 لـ 6 بـ <code>rand() % 6 + 1</code>. ومتنساش <code>srand(time(0));</code> في الأول عشان يتغير كل مرة.',
+    start: '#include <iostream>\n#include <cstdlib>\n#include <ctime>\nusing namespace std;\n\nint main() {\n    \n    return 0;\n}', hint: 'srand(time(0));<br>int dice = rand() % 6 + 1;<br>cout &lt;&lt; dice &lt;&lt; endl;',
+    sol: '#include <iostream>\n#include <cstdlib>\n#include <ctime>\nusing namespace std;\n\nint main() {\n    srand(time(0));\n    int dice = rand() % 6 + 1;\n    cout << dice << endl;\n    return 0;\n}',
+    check: function (c) { if (!c.has(/srand\s*\(/)) return 'ناقص srand(time(0));'; if (!c.has(/rand\s*\(\s*\)\s*%\s*6\s*\+\s*1/)) return 'استخدم rand() % 6 + 1'; var n = Number(c.lines[c.lines.length - 1]); return (Number.isInteger(n) && n >= 1 && n <= 6) || 'لازم يطبع الرقم في آخر سطر.'; } },
+  l16: { q: 'افتكر فخ القسمة 😈. الكود ده بيطبع <b>2</b> بدل <b>2.5</b>! صلّحه عشان يطبع المتوسط الصح <b>2.5</b>.<br><small>(تلميح: غيّر نوع العلب أو اقسم على 2.0)</small>',
+    start: __prog('    int a = 2, b = 3;\n    cout << (a + b) / 2 << endl;'), hint: 'double a = 2, b = 3;  أو  (a + b) / 2.0', sol: __prog('    int a = 2, b = 3;\n    cout << (a + b) / 2.0 << endl;'),
+    check: function (c) { return c.lines.indexOf('2.5') > -1 || 'لسه بيطبع ' + (c.lines.join('، ') || 'ولا حاجة') + '. المفروض 2.5.'; } },
+  l17: { q: 'الكود ده فيه <b>غلطتين</b> 🐞. صلّحهم عشان يطبع <b>عندي 20 سنة</b> وبعدين <b>كبير</b>.',
+    start: __prog('    int age = 20\n    cout << "عندي " << age << " سنة" << endl;\n\n    if (age > 18) {\n        cout << "كبير" << endl;\n    '),
+    hint: '1) ناقص ; في آخر سطر int age = 20<br>2) ناقص قوس } يقفل الـ if',
+    sol: __prog('    int age = 20;\n    cout << "عندي " << age << " سنة" << endl;\n\n    if (age > 18) {\n        cout << "كبير" << endl;\n    }'),
+    check: function (c) { return (c.lines[0] === 'عندي 20 سنة' && c.lines[1] === 'كبير') || 'لازم يطبع «عندي 20 سنة» وبعدين «كبير».'; } },
+  l18: { q: 'التاسك الأخير 🏁: اعمل فانكشن <code>bool isEven(int n)</code> بترجّع <code>true</code> لو الرقم زوجي و <code>false</code> لو فردي.<br><small>(تلميح: الزوجي باقي قسمته على 2 = 0)</small>',
+    start: '#include <iostream>\nusing namespace std;\n\nbool isEven(int n) {\n    \n}\n\nint main() {\n    cout << boolalpha;   // عشان يطبع true و false بدل 1 و 0\n    cout << isEven(4) << endl;\n    cout << isEven(7) << endl;\n    return 0;\n}', hint: 'return n % 2 == 0;',
+    sol: '#include <iostream>\nusing namespace std;\n\nbool isEven(int n) {\n    return n % 2 == 0;\n}\n\nint main() {\n    cout << boolalpha;   // عشان يطبع true و false بدل 1 و 0\n    cout << isEven(4) << endl;\n    cout << isEven(7) << endl;\n    return 0;\n}',
+    check: function (c) { if (!c.has(/bool\s+isEven\s*\(\s*int/)) return 'الفانكشن لازم تبقى: bool isEven(int n)';
+      return c.run(__test(c.code, '    std::cout << "##" << isEven(10) << isEven(3) << isEven(0) << isEven(-4) << std::endl;')).then(function (d) { return __has(d, '##1011') || 'جرّبنا isEven على أرقام تانية (10، 3، 0، -4) ومطلعتش صح.'; }); } }
+}};
+</script>
+<script src="progress.js"></script>
+</body>
+</html>

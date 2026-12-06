@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الصفحة مش موجودة</title>
+<style>
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:"Cairo",Tahoma,"Segoe UI",Arial,sans-serif;background:#f6f7fb;color:#1f2937;padding:16px;box-sizing:border-box}
+  .card{background:#fff;border-radius:20px;padding:28px 24px;max-width:460px;width:100%;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.08);line-height:1.9}
+  .big{font-size:4rem}
+  a{display:inline-block;margin-top:10px;background:#2563eb;color:#fff;text-decoration:none;border-radius:12px;padding:10px 22px;font-weight:800}
+  #box{visibility:hidden}
+</style>
+</head>
+<body>
+<div class="card" id="box">
+  <div class="big">🤷</div>
+  <h2 id="ttl">الصفحة دي مش موجودة</h2>
+  <p id="txt">يمكن الرابط مكتوب غلط.</p>
+  <a id="home" href="./">🏠 ارجع للصفحة الرئيسية</a>
+</div>
+<script>
+/* الرابط السري:
+     /<الكود>          ← يفتح كل اللغات وكل الدروس
+     /<الكود>/cpp      ← يفتح C++ بس (أو html / css / js / python)
+     /<الكود>/lock     ← يرجّع كل حاجة مقفولة زي الأول
+   الكود نفسه مش مكتوب هنا: بنقارن الـ SHA-256 بتاعه بس. */
+(function () {
+  var HASH = '5c7ed7ffda7ce83878344560858b9035ac69034d4e1dc031f20dfb240343c0ba';
+  var LANGS = {
+    html: ['html', 'index.html', 'HTML'], css: ['css', 'css.html', 'CSS'],
+    js: ['js', 'js.html', 'JavaScript'], javascript: ['js', 'js.html', 'JavaScript'],
+    python: ['python', 'python.html', 'Python'], py: ['python', 'python.html', 'Python'],
+    cpp: ['cpp', 'cpp.html', 'C++'], 'c++': ['cpp', 'cpp.html', 'C++']
+  };
+  var KEYS = ['all', 'html', 'css', 'js', 'python', 'cpp'];
+  var box = document.getElementById('box');
+  function show(t, p, base) {
+    if (t) document.getElementById('ttl').textContent = t;
+    if (p) document.getElementById('txt').textContent = p;
+    if (base) document.getElementById('home').href = base;
+    box.style.visibility = 'visible';
+  }
+  function dec(s) { try { return decodeURIComponent(s); } catch (e) { return s; } }
+  function sha(s) {
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(function (b) {
+      return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+    });
+  }
+  function go(base, page, msg) {
+    try { sessionStorage.setItem('mero-unlock-msg', msg); } catch (e) {}
+    location.replace(base + page);
+  }
+  if (!window.crypto || !crypto.subtle || !window.TextEncoder) { show(); return; }
+  var parts = location.pathname.split('/').filter(Boolean).map(dec);
+  Promise.all(parts.map(sha)).then(function (hs) {
+    var i = hs.indexOf(HASH);
+    if (i < 0) { show(); return; }
+    var base = '/' + parts.slice(0, i).join('/') + (i ? '/' : '');
+    var lang = (parts[i + 1] || '').toLowerCase();
+    try {
+      if (!lang) {
+        localStorage.setItem('mero-unlock-all', '1');
+        go(base, 'index.html', '🔓 اتفتح كل حاجة: كل اللغات وكل الدروس');
+      } else if (lang === 'lock') {
+        KEYS.forEach(function (k) { localStorage.removeItem('mero-unlock-' + k); });
+        go(base, 'index.html', '🔒 رجعنا القفل زي الأول');
+      } else if (LANGS[lang]) {
+        var L = LANGS[lang];
+        localStorage.setItem('mero-unlock-' + L[0], '1');
+        go(base, L[1], '🔓 اتفتحت كل دروس ' + L[2]);
+      } else {
+        show('اللغة دي مش موجودة 🤔', 'اكتب واحدة من دول بعد الكود: html أو css أو js أو python أو cpp', base);
+      }
+    } catch (e) { show('المتصفح مانع الحفظ', 'افتح الرابط في متصفح عادي (مش وضع التصفح الخفي).', base); }
+  }, function () { show(); });
+})();
+</script>
+</body>
+</html>
